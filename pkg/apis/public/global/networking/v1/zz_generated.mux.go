@@ -135,6 +135,62 @@ func (r *BackendServicePolicy) SetStatus(status v1alpha1.MuxStatusInterface) err
 	return v1alpha1.NewMuxStatusAccessor(&r.Status).SetStatus(status)
 }
 
+var _ v1alpha1.MuxReplicaInterface = &FlowLogReplica{}
+
+func (r *FlowLogReplica) GetSpec() any {
+	return v1alpha1.NewTypedFieldAccessor(&r.Spec).GetField()
+}
+
+func (r *FlowLogReplica) SetSpec(spec any) error {
+	return v1alpha1.NewTypedFieldAccessor(&r.Spec).SetField(spec)
+}
+
+func (r *FlowLogReplica) GetStatus() any {
+	return v1alpha1.NewTypedFieldAccessor(&r.Status).GetField()
+}
+
+func (r *FlowLogReplica) SetStatus(status any) error {
+	return v1alpha1.NewTypedFieldAccessor(&r.Status).SetField(status)
+}
+
+var _ v1alpha1.MuxStatusInterface = &FlowLogStatus{}
+
+func (s *FlowLogStatus) GetZones() v1alpha1.ListMap[string, v1alpha1.ZoneStatusInterface] {
+	return v1alpha1.NewZoneStatusListAccessor(&s.Zones).GetZones()
+}
+
+func (s *FlowLogStatus) SetZones(zones v1alpha1.ListMap[string, v1alpha1.ZoneStatusInterface]) error {
+	return v1alpha1.NewZoneStatusListAccessor(&s.Zones).SetZones(zones)
+}
+
+var _ v1alpha1.ZoneStatusInterface = &FlowLogZoneStatus{}
+
+func (s *FlowLogZoneStatus) GetReplicaStatus() any {
+	return v1alpha1.NewTypedFieldAccessor(&s.ReplicaStatus).GetField()
+}
+
+func (s *FlowLogZoneStatus) SetReplicaStatus(replicaStatus any) error {
+	return v1alpha1.NewTypedFieldAccessor(&s.ReplicaStatus).SetField(replicaStatus)
+}
+
+var _ v1alpha1.MuxResourceInterface = &FlowLog{}
+
+func (r *FlowLog) GetSpec() any {
+	return v1alpha1.NewTypedFieldAccessor(&r.Spec).GetField()
+}
+
+func (r *FlowLog) SetSpec(spec any) error {
+	return v1alpha1.NewTypedFieldAccessor(&r.Spec).SetField(spec)
+}
+
+func (r *FlowLog) GetStatus() v1alpha1.MuxStatusInterface {
+	return v1alpha1.NewMuxStatusAccessor(&r.Status).GetStatus()
+}
+
+func (r *FlowLog) SetStatus(status v1alpha1.MuxStatusInterface) error {
+	return v1alpha1.NewMuxStatusAccessor(&r.Status).SetStatus(status)
+}
+
 var _ v1alpha1.MuxReplicaInterface = &ForwardingRuleExternalReplica{}
 
 func (r *ForwardingRuleExternalReplica) GetSpec() any {

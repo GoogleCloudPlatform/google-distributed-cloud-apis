@@ -78,3 +78,59 @@ func (r *ManagedSIEM) GetStatus() v1alpha1.MuxStatusInterface {
 func (r *ManagedSIEM) SetStatus(status v1alpha1.MuxStatusInterface) error {
 	return v1alpha1.NewMuxStatusAccessor(&r.Status).SetStatus(status)
 }
+
+var _ v1alpha1.MuxReplicaInterface = &SIEMSnapshotReplica{}
+
+func (r *SIEMSnapshotReplica) GetSpec() any {
+	return v1alpha1.NewTypedFieldAccessor(&r.Spec).GetField()
+}
+
+func (r *SIEMSnapshotReplica) SetSpec(spec any) error {
+	return v1alpha1.NewTypedFieldAccessor(&r.Spec).SetField(spec)
+}
+
+func (r *SIEMSnapshotReplica) GetStatus() any {
+	return v1alpha1.NewTypedFieldAccessor(&r.Status).GetField()
+}
+
+func (r *SIEMSnapshotReplica) SetStatus(status any) error {
+	return v1alpha1.NewTypedFieldAccessor(&r.Status).SetField(status)
+}
+
+var _ v1alpha1.MuxStatusInterface = &SIEMSnapshotStatus{}
+
+func (s *SIEMSnapshotStatus) GetZones() v1alpha1.ListMap[string, v1alpha1.ZoneStatusInterface] {
+	return v1alpha1.NewZoneStatusListAccessor(&s.Zones).GetZones()
+}
+
+func (s *SIEMSnapshotStatus) SetZones(zones v1alpha1.ListMap[string, v1alpha1.ZoneStatusInterface]) error {
+	return v1alpha1.NewZoneStatusListAccessor(&s.Zones).SetZones(zones)
+}
+
+var _ v1alpha1.ZoneStatusInterface = &SIEMSnapshotZoneStatus{}
+
+func (s *SIEMSnapshotZoneStatus) GetReplicaStatus() any {
+	return v1alpha1.NewTypedFieldAccessor(&s.ReplicaStatus).GetField()
+}
+
+func (s *SIEMSnapshotZoneStatus) SetReplicaStatus(replicaStatus any) error {
+	return v1alpha1.NewTypedFieldAccessor(&s.ReplicaStatus).SetField(replicaStatus)
+}
+
+var _ v1alpha1.MuxResourceInterface = &SIEMSnapshot{}
+
+func (r *SIEMSnapshot) GetSpec() any {
+	return v1alpha1.NewTypedFieldAccessor(&r.Spec).GetField()
+}
+
+func (r *SIEMSnapshot) SetSpec(spec any) error {
+	return v1alpha1.NewTypedFieldAccessor(&r.Spec).SetField(spec)
+}
+
+func (r *SIEMSnapshot) GetStatus() v1alpha1.MuxStatusInterface {
+	return v1alpha1.NewMuxStatusAccessor(&r.Status).GetStatus()
+}
+
+func (r *SIEMSnapshot) SetStatus(status v1alpha1.MuxStatusInterface) error {
+	return v1alpha1.NewMuxStatusAccessor(&r.Status).SetStatus(status)
+}

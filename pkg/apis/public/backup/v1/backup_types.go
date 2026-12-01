@@ -12,22 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-/*
-Copyright 2021.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-*/
-
 package v1
 
 import (
@@ -36,10 +20,6 @@ import (
 	corev1alpha1 "github.com/googlecloudplatform/google-distributed-cloud-apis/pkg/apis/core/v1alpha1"
 )
 
-// TODO(b/200285234): This file is heavily patterned off of:
-//   cs//depot/google3/blaze-out/genfiles/google/cloud/gkebackup/v1alpha1/backup.pb.go
-// Going forward, we should come up with a good process to keep these
-// relatively in sync.
 
 // Defines the desired state of the backup.
 type BackupSpec struct {
@@ -124,10 +104,9 @@ type ClusterMetadata struct {
 }
 
 // The various states a backup can be in.
-// +kubebuilder:validation:Enum=Unspecified;Creating;InProgress;Succeeded;Failed;Deleting;DeleteFailed;PartiallySucceeded
+// +kubebuilder:validation:Enum=Unspecified;Creating;InProgress;Succeeded;Failed;Deleting;DeleteFailed;PartiallySucceeded;Skipped
 type BackupState string
 
-// TODO(b/200285235): Should this be merged with BackupJob Phase?
 const (
 	BackupStateUnspecified        BackupState = "Unspecified"
 	BackupStateCreating           BackupState = "Creating"
@@ -137,6 +116,7 @@ const (
 	BackupStateDeleting           BackupState = "Deleting"
 	BackupStateDeletedFailed      BackupState = "DeleteFailed"
 	BackupStatePartiallySucceeded BackupState = "PartiallySucceeded"
+	BackupStateSkipped            BackupState = "Skipped"
 )
 
 // Defines the version of the platform.
@@ -148,6 +128,13 @@ type PlatformVersion struct {
 
 const (
 	BackupConditionSucceeded = "Succeeded"
+	// BackupConditionSyncedToBucket is the condition type written by
+	// BackupReconciler once a Backup is synced to object storage.
+	BackupConditionSyncedToBucket = "SyncedToBucket"
+
+	// ErrorCodeBackupFailed is the ErrorStatus code written by the agent
+	// control-plane driver when a Backup fails.
+	ErrorCodeBackupFailed = "BACK0001"
 )
 
 // The various phases a backup execution can go through.
@@ -166,6 +153,20 @@ const (
 	BackupPhaseFinalizing   BackupPhase = "Finalizing"
 )
 
+// OrderedBackupPhases returns a fresh slice listing the data-plane Backup
+// execution phases in order, matching the agent backup job lifecycle.
+func OrderedBackupPhases() []BackupPhase {
+	return []BackupPhase{
+		BackupPhaseInitializing,
+		BackupPhaseConfigBackup,
+		BackupPhasePreHook,
+		BackupPhaseSnapshot,
+		BackupPhasePostHook,
+		BackupPhaseUploading,
+		BackupPhaseFinalizing,
+	}
+}
+
 // BackupConditionReason defines the set of allowable reason strings for Backup conditions.
 type BackupConditionReason string
 
@@ -181,6 +182,31 @@ const (
 
 	// ReasonFailed is used when a condition fails.
 	ReasonFailed BackupConditionReason = "Failed"
+
+	// BackupReasonSucceeded is the Succeeded=True reason written by the agent
+	// control-plane driver when a Backup succeeds.
+	BackupReasonSucceeded BackupConditionReason = "Succeeded"
+
+	// BackupReasonPartiallySucceeded is the Succeeded=True reason written by the
+	// agent control-plane driver when a Backup partially succeeds.
+	BackupReasonPartiallySucceeded BackupConditionReason = "PartiallySucceeded"
+
+	// BackupReasonUploadSucceeded is the SyncedToBucket=True reason written by
+	// BackupReconciler after uploading a Backup.
+	BackupReasonUploadSucceeded BackupConditionReason = "UploadSucceeded"
+
+	// BackupReasonDeletingUploadSucceeded is the SyncedToBucket=True reason
+	// written by BackupReconciler after uploading a deleting Backup.
+	BackupReasonDeletingUploadSucceeded BackupConditionReason = "DeletingUploadSucceeded"
+
+	// ReasonFailoverAbandoned is used when a running backup is abandoned after a failover: its
+	// job was started in an ownership term the site no longer holds, or it was imported
+	// unfinished.
+	ReasonFailoverAbandoned BackupConditionReason = "FailoverAbandoned"
+
+	// ReasonDeletionRequested is used when a running backup is abandoned because its deletion
+	// was requested before it completed.
+	ReasonDeletionRequested BackupConditionReason = "DeletionRequested"
 )
 
 // Defines the observed state of a backup.

@@ -63,7 +63,6 @@ type CertificateRef struct {
 	// trigger certificate reissuance through the cert-reissue-revision
 	// annotation.
 	// +optional
-	// nullon(samwise-fleet,samwise-local)
 	ReissuanceRevision int `json:"reissuanceRevision,omitempty"`
 
 	// SecretRef is a reference to the secret that contains the database server
@@ -83,13 +82,11 @@ type IssuerReference struct {
 	Name string `json:"name"`
 	// Namespace of the issuer being referred to.
 	// +optional
-	// nullon(samwise-fleet,samwise-local)
 	Namespace string `json:"namespace,omitempty"`
 	// Kind of the cert-manager.io issuer being referred to.
 	// +kubebuilder:validation:Enum:=Issuer;ClusterIssuer
 	// +kubebuilder:default:=Issuer
 	// +optional
-	// nullon(dbs-fleet,dbs-local)
 	Kind string `json:"kind,omitempty"`
 }
 

@@ -36,8 +36,8 @@ import (
 // +kubebuilder:printcolumn:name="UnhealthyThreshold",type="integer",JSONPath=".spec.unhealthyThreshold"
 // +gdcloud:manifest:relevant=true,oc=unet,component=compute,entities="health-checks"
 // +gdcloud:manifest:verbs=create;delete;describe;list;update
-// +gdcloud:manifest:rbac="create,delete,describe,list,update:external-load-balancer-admin,internal-load-balancer-admin,load-balancer-developer,load-balancer-admin"
-// +gdcloud:manifest:rbac="describe,list:external-load-balancer-viewer,internal-load-balancer-viewer"
+// +gdcloud:manifest:rbac="create,delete,describe,list,update:external-load-balancer-admin;internal-load-balancer-admin;load-balancer-developer;load-balancer-admin"
+// +gdcloud:manifest:rbac="describe,list:external-load-balancer-viewer;internal-load-balancer-viewer"
 // +gdcloud:manifest:skipcodegen=true
 type HealthCheck struct {
 	metav1.TypeMeta   `json:",inline"`
@@ -63,48 +63,39 @@ type HealthCheckSpec struct {
 	// Defines the parameters for health check probes.
 	//
 	// +kubebuilder:validation:XValidation:rule="[has(self.tcpHealthCheck), has(self.httpHealthCheck), has(self.httpsHealthCheck)].exists_one(probeExists, probeExists)",message="Exactly one probe type must be specified."
-	// +kubebuilder:validation:XValidation:rule="(has(self.tcpHealthCheck) == has(oldSelf.tcpHealthCheck)) && (has(self.httpHealthCheck) == has(oldSelf.httpHealthCheck)) && (has(self.httpsHealthCheck) == has(oldSelf.httpsHealthCheck))",message="Probe type is immutable"
 	ProbeHandler `json:",inline"`
 
 	// The amount of time in seconds from the start of one probe to the start of
 	// the next one. Defaults to 5 when omitted or set to 0.
 	// It is discouraged to set TimeoutSec longer than CheckIntervalSec.
-	// This field is immutable.
 	//
 	// +kubebuilder:default=5
 	// +kubebuilder:validation:Minimum=0
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="CheckIntervalSec is immutable"
 	// +optional
 	CheckIntervalSec int32 `json:"checkIntervalSec,omitempty"`
 
 	// A time (in seconds) to wait before claiming failure.
 	// Defaults to 5 when omitted or set to 0.
 	// It is discouraged to set TimeoutSec longer than CheckIntervalSec.
-	// This field is immutable.
 	//
 	// +kubebuilder:default=5
 	// +kubebuilder:validation:Minimum=0
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="TimeoutSec is immutable"
 	// +optional
 	TimeoutSec int32 `json:"timeoutSec,omitempty"`
 
 	// A number of sequential probes that must succeed for the endpoint to be
 	// considered healthy. Defaults to 2 when omitted or set to 0.
-	// This field is immutable.
 	//
 	// +kubebuilder:default=2
 	// +kubebuilder:validation:Minimum=0
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="HealthyThreshold is immutable"
 	// +optional
 	HealthyThreshold int32 `json:"healthyThreshold,omitempty"`
 
 	// A number of sequential probes that must fail for the endpoint to be
 	// considered unhealthy. Defaults to 2 when omitted or set to 0.
-	// This field is immutable.
 	//
 	// +kubebuilder:default=2
 	// +kubebuilder:validation:Minimum=0
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="UnhealthyThreshold is immutable"
 	// +optional
 	UnhealthyThreshold int32 `json:"unhealthyThreshold,omitempty"`
 }
@@ -131,12 +122,11 @@ type ProbeHandler struct {
 // Specifies parameters for TCP health check probes.
 type TCPHealthCheck struct {
 	// A number of the port on which the health check will be performed.
-	// Defaults to 80. This field is immutable.
+	// Defaults to 80.
 	//
 	// +kubebuilder:default=80
 	// +kubebuilder:validation:Minimum=0
 	// +kubebuilder:validation:Maximum=65535
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="Port is immutable"
 	// +optional
 	Port int32 `json:"port,omitempty"`
 }
@@ -144,29 +134,26 @@ type TCPHealthCheck struct {
 // Specifies parameters for HTTP health check probes.
 type HTTPHealthCheck struct {
 	// A number of the port on which the health check will be performed.
-	// Defaults to 80. This field is immutable.
+	// Defaults to 80.
 	//
 	// +kubebuilder:default=80
 	// +kubebuilder:validation:Minimum=0
 	// +kubebuilder:validation:Maximum=65535
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="Port is immutable"
 	// +optional
 	Port int32 `json:"port,omitempty"`
 
 	// The value of the host header in the HTTP health check request. If
 	// left empty (default value), the host header is set to the destination
-	// IP address to which health check packets are sent. This field is immutable.
+	// IP address to which health check packets are sent.
 	//
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="Host is immutable"
 	// +optional
 	Host string `json:"host,omitempty"`
 
 	// The request path of the HTTP health check request. The default value
 	// is `/`. This field does not support query parameters. Must comply with
-	// RFC3986. This field is immutable.
+	// RFC3986.
 	//
 	// +kubebuilder:default="/"
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="RequestPath is immutable"
 	// +optional
 	RequestPath string `json:"requestPath,omitempty"`
 
@@ -174,9 +161,7 @@ type HTTPHealthCheck struct {
 	// required 200 status code, user can configure the health
 	// check to pass only when the backend sends this specific ASCII
 	// response string within the first 1024 bytes of the HTTP response body.
-	// This field is immutable.
 	//
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="Response is immutable"
 	// +optional
 	Response string `json:"response,omitempty"`
 }
@@ -184,29 +169,26 @@ type HTTPHealthCheck struct {
 // Specifies parameters for HTTPS health check probes.
 type HTTPSHealthCheck struct {
 	// A number of the port on which the health check will be performed.
-	// Defaults to 443. This field is immutable.
+	// Defaults to 443.
 	//
 	// +kubebuilder:default=443
 	// +kubebuilder:validation:Minimum=0
 	// +kubebuilder:validation:Maximum=65535
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="Port is immutable"
 	// +optional
 	Port int32 `json:"port,omitempty"`
 
 	// The value of the host header in the HTTPS health check request. If
 	// left empty (default value), the host header is set to the destination
-	// IP address to which health check packets are sent. This field is immutable.
+	// IP address to which health check packets are sent.
 	//
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="Host is immutable"
 	// +optional
 	Host string `json:"host,omitempty"`
 
 	// The request path of the HTTPS health check request. The default value
 	// is `/`. This field does not support query parameters. Must comply with
-	// RFC3986. This field is immutable.
+	// RFC3986.
 	//
 	// +kubebuilder:default="/"
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="RequestPath is immutable"
 	// +optional
 	RequestPath string `json:"requestPath,omitempty"`
 
@@ -214,9 +196,7 @@ type HTTPSHealthCheck struct {
 	// required 200 status code, user can configure the health
 	// check to pass only when the backend sends this specific ASCII
 	// response string within the first 1024 bytes of the HTTP response body.
-	// This field is immutable.
 	//
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="Response is immutable"
 	// +optional
 	Response string `json:"response,omitempty"`
 }

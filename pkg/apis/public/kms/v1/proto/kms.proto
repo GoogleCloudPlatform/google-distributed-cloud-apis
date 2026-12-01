@@ -172,17 +172,35 @@ message SignRequest {
 
   // The raw data to sign. The length of data
   // must be no larger than 64KiB.
-  // Only one of data or digest should be set.
+  // Exactly one of data or digest must be set.
   optional bytes data = 2 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
   // The pre-computed digest to sign. If set, the server will sign this
   // digest directly instead of hashing the data.
-  // Only one of data or digest should be set.
-  optional bytes digest = 3 [
+  // Exactly one of data or digest must be set.
+  //
+  // The populated [Digest][] field must match the algorithm of the
+  // [SigningKey][].
+  Digest digest = 3 [
     (google.api.field_behavior) = OPTIONAL
   ];
+}
+
+// A [Digest][] holds a pre-computed input to a signing operation.
+message Digest {
+  // The pre-computed input to sign. Exactly one must be set.
+  oneof digest {
+    // A message digest produced with the SHA-256 algorithm.
+    bytes sha256 = 1;
+
+    // A message digest produced with the SHA-384 algorithm.
+    bytes sha384 = 2;
+
+    // A message digest produced with the SHA-512 algorithm.
+    bytes sha512 = 3;
+  }
 }
 
 // Response message for [CryptoOperationsService.Sign][].
@@ -216,6 +234,18 @@ message GenerateDataKeyRequest {
 message GenerateDataKeyResponse {
   // The generated key of type [GenerateDataKeyRequest.key_type][] wrapped by the key encryption key specified in [GenerateDataKeyRequest.name][].
   bytes wrapped_dek = 1;
+
+  // The generated key of type [GenerateDataKeyRequest.key_type][] in plaintext.
+  bytes plaintext_dek = 2;
+}
+
+// Defines the primary identifier for a KMS key.
+//
+// (-- api-linter: core::0140::abbreviations=disabled
+//     aip.dev/not-precedent: KeyIdentifier is an existing message name. --)
+message KeyIdentifier {
+  // Deterministic CKA_LABEL hash used to identify the key in the HSM.
+  string unique_integrity_hash = 1 [(google.api.field_behavior) = REQUIRED];
 }
 
 // Defines the currently supported crypto algorithms.
@@ -226,10 +256,3 @@ enum SupportedCryptoAlgs {
   //     aip.dev/not-precedent: We need to do this as it would be repetative. --)
   AES_256_GCM = 1;
 }
-
-// Defines the primary identifier for a KMS key.
-message KeyIdentifier {
-  // Deterministic CKA_LABEL hash used to identify the key in the HSM.
-  string unique_integrity_hash = 1 [(google.api.field_behavior) = REQUIRED];
-}
-

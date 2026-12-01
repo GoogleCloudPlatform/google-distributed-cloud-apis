@@ -15,6 +15,7 @@
 package v1
 
 import (
+	corev1alpha1 "github.com/googlecloudplatform/google-distributed-cloud-apis/pkg/apis/core/v1alpha1"
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -59,7 +60,9 @@ type Compute struct {
 // +kubebuilder:subresource:status
 // +kubebuilder:resource:shortName={vmtype, vmtypes}
 // +kubebuilder:printcolumn:name="Supported",type=boolean,JSONPath=".status.supported"
-// +gdcloud:manifest:relevant=false,oc=vmm
+// +gdcloud:manifest:relevant=true,oc=vmm,component=compute,entities="machine-types"
+// +gdcloud:manifest:verbs=list
+// +gdcloud:manifest:skipcodegen=true
 type VirtualMachineType struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
@@ -80,6 +83,10 @@ type VirtualMachineTypeSpec struct {
 
 // Defines the observed state of VirtualMachineType.
 type VirtualMachineTypeStatus struct {
+	// ErrorStatus contains a detailed log of errors encountered during reconciliation.
+	// +optional
+	ErrorStatus *corev1alpha1.ErrorStatus `json:"errorStatus,omitempty"`
+
 	// Specifies if given vmtype is supported or not by the underlying hardware
 	// +optional
 	Supported *bool `json:"supported,omitempty"`

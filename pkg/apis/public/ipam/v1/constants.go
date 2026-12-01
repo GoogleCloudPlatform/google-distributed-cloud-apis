@@ -77,8 +77,9 @@ const (
 )
 
 const (
-	Admin NetworkSegment = "admin"
-	Data  NetworkSegment = "data"
+	Admin        NetworkSegment = "admin"
+	Data         NetworkSegment = "data"
+	ZoneInternal NetworkSegment = "zone-internal"
 )
 
 const Default AllocationPreference = "default"
@@ -97,6 +98,9 @@ const (
 
 	// Represents the root Subnet group name of data network segment.
 	DataNetworkSegmentRootSubnetGroup = "data-network-segment-root-group"
+
+	// Represents the root Subnet group name of zone-internal network segment.
+	ZoneInternalRootSubnetGroup = "zone-internal-root-group"
 )
 
 const (

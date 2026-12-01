@@ -15,9 +15,9 @@
 package v1alpha1
 
 import (
-	"sigs.k8s.io/controller-runtime/pkg/conversion"
+	"maps"
 
-	logmonv1alpha1 "sigs.k8s.io/cluster-operators/logmon-operator/api/v1alpha1"
+	"sigs.k8s.io/controller-runtime/pkg/conversion"
 
 	v1 "github.com/googlecloudplatform/google-distributed-cloud-apis/pkg/apis/public/logging/v1"
 )
@@ -29,13 +29,9 @@ func (lt *LoggingTarget) ConvertTo(dstRaw conversion.Hub) error {
 
 	// Copy the spec
 	dst.Spec.ServiceName = lt.Spec.ServiceName
-	dst.Spec.LogAccessLevel = v1.LogAccessLevel(string(lt.Spec.LogAccessLevel))
-	dst.Spec.Parser = logmonv1alpha1.OperationalLogParser(string(lt.Spec.Parser))
-
-	dst.Spec.AdditionalFields = make(map[string]string)
-	for k, v := range lt.Spec.AdditionalLabels {
-		dst.Spec.AdditionalFields[k] = v
-	}
+	dst.Spec.LogAccessLevel = v1.LogAccessLevel(lt.Spec.LogAccessLevel)
+	dst.Spec.Parser = v1.OperationalLogParser(lt.Spec.Parser)
+	dst.Spec.AdditionalFields = maps.Clone(lt.Spec.AdditionalLabels)
 
 	var dstLoggingTargetSelectors v1.LoggingTargetSelectors
 	if lt.Spec.Selector.MatchClusters != nil {
@@ -51,6 +47,16 @@ func (lt *LoggingTarget) ConvertTo(dstRaw conversion.Hub) error {
 
 	// Copy the status
 	dst.Status.Conditions = append(dst.Status.Conditions, lt.Status.Conditions...)
+
+	for _, cs := range lt.Status.ClusterStatuses {
+		dst.Status.ClusterStatuses = append(dst.Status.ClusterStatuses, v1.ClusterStatus{
+			ClusterName:        cs.ClusterName,
+			Ready:              cs.Ready,
+			Message:            cs.Message,
+			LastUpdate:         cs.LastUpdate,
+			ObservedGeneration: cs.ObservedGeneration,
+		})
+	}
 	return nil
 }
 
@@ -61,13 +67,9 @@ func (lt *LoggingTarget) ConvertFrom(srcRaw conversion.Hub) error {
 
 	// Copy the spec.
 	lt.Spec.ServiceName = src.Spec.ServiceName
-	lt.Spec.LogAccessLevel = LogAccessLevel(string(src.Spec.LogAccessLevel))
-	lt.Spec.Parser = logmonv1alpha1.OperationalLogParser(string(src.Spec.Parser))
-
-	lt.Spec.AdditionalLabels = make(map[string]string)
-	for k, v := range src.Spec.AdditionalFields {
-		lt.Spec.AdditionalLabels[k] = v
-	}
+	lt.Spec.LogAccessLevel = LogAccessLevel(src.Spec.LogAccessLevel)
+	lt.Spec.Parser = OperationalLogParser(src.Spec.Parser)
+	lt.Spec.AdditionalLabels = maps.Clone(src.Spec.AdditionalFields)
 
 	var ltLoggingTargetSelectors LoggingTargetSelectors
 	if src.Spec.Selector.MatchClusters != nil {
@@ -83,5 +85,15 @@ func (lt *LoggingTarget) ConvertFrom(srcRaw conversion.Hub) error {
 
 	// Copy the status
 	lt.Status.Conditions = append(lt.Status.Conditions, src.Status.Conditions...)
+
+	for _, cs := range src.Status.ClusterStatuses {
+		lt.Status.ClusterStatuses = append(lt.Status.ClusterStatuses, ClusterStatus{
+			ClusterName:        cs.ClusterName,
+			Ready:              cs.Ready,
+			Message:            cs.Message,
+			LastUpdate:         cs.LastUpdate,
+			ObservedGeneration: cs.ObservedGeneration,
+		})
+	}
 	return nil
 }

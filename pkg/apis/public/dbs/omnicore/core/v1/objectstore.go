@@ -54,13 +54,11 @@ type S3Options struct {
 	// CertRef is a reference to the secret that stores CA certs used to assess the S3 endpoint.
 	// The value of key 'ca.crt' inside this secret will be used.
 	// Default to skip SSL verification if not specified.
-	// nullon(dbs-fleet,dbs-local)
 	// +optional
 	CertRef v1.SecretReference `json:"certRef,omitempty"`
 
 	// CABundle is a pool of PEM encoded CA certs which will be used to validate the storageGrid's server
 	// certificate.
-	// nullon(samwise-fleet)
 	// +optional
 	CABundle []string `json:"caBundle,omitempty"`
 }

@@ -26,6 +26,7 @@ import (
 // +kubebuilder:storageversion
 // +kubebuilder:subresource:status
 // +kubebuilder:resource:shortName=pnp
+// +gdcloud:manifest:relevant=false,oc=unet
 // `ProjectNetworkPolicy` contains the API schema.
 type ProjectNetworkPolicy struct {
 	metav1.TypeMeta   `json:",inline"`

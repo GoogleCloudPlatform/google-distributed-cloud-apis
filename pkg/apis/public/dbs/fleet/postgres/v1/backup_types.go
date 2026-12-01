@@ -43,6 +43,9 @@ type BackupStatus struct {
 // +kubebuilder:storageversion
 //+kubebuilder:printcolumn:name="Phase",type="string",JSONPath=".status.phase"
 //+kubebuilder:printcolumn:name="CompleteTime",type="string",JSONPath=".status.completeTime"
+// +gdcloud:manifest:relevant=true,oc=dbs,component=database,entities="clusters",skipcodegen=true
+// +gdcloud:manifest:verbs=clone
+// +gdcloud:manifest:rbac="clone:organization-db-admin"
 
 // Backup is the Schema for the backups API
 type Backup struct {

@@ -28,9 +28,11 @@ import (
 // +kubebuilder:printcolumn:name="Reason",type="string",JSONPath=".status.conditions[?(@.type=='Ready')].reason"
 // +kubebuilder:printcolumn:name="Age",type="date",JSONPath=".metadata.creationTimestamp"
 // +gdcloud:manifest:relevant=true,oc=platauth,component=pki,multigroup=true
-// +gdcloud:manifest:entities="root-cas",verbs=create;describe;list;update;delete,rbac="create,describe,list,update,delete:certificate-authority-service-admin,certificate-authority-operation-manager"
-// +gdcloud:manifest:entities="subordinate-cas",verbs=create;get-csr;describe;list;update;delete
-// +gdcloud:manifest:rbac="create,get-csr,describe,list,update,delete:certificate-authority-service-admin,certificate-authority-operation-manager"
+// +gdcloud:manifest:entities="root-cas",verbs=create;import;describe;list;update;delete;enable;disable,rbac="create,describe,list,update,delete,enable,disable:certificate-authority-service-admin;certificate-authority-service-operation-manager"
+// +gdcloud:manifest:rbac="import:certificate-authority-service-admin;certificate-authority-service-operation-manager"
+// +gdcloud:manifest:entities="subordinate-cas",verbs=create;import;get-csr;describe;list;update;delete;enable;disable
+// +gdcloud:manifest:rbac="create,get-csr,describe,list,update,delete,enable,disable:certificate-authority-service-admin;certificate-authority-service-operation-manager"
+// +gdcloud:manifest:rbac="import:certificate-authority-service-admin;certificate-authority-service-operation-manager"
 
 // CertificateAuthority represents the individual Certificate Authority that will be used to issue the certificates.
 type CertificateAuthority struct {
@@ -50,7 +52,9 @@ type CertificateAuthoritySpec struct {
 	// The CA Certificate provisioning configuration.
 	CACertificate CACertificateConfig `json:"caCertificate"`
 
-	// Configuration of the CA secret.
+	// Configuration of the CA secret that stores the signed CA certificate
+	// chain (`ca.crt` and `tls.crt`); `tls.key` is left empty (`""`) by design
+	// so the CA signing private key is not exposed.
 	// +optional
 	SecretConfig SecretConfig `json:"secretConfig,omitempty"`
 
@@ -74,6 +78,12 @@ type CertificateAuthoritySpec struct {
 	// Reference to the CaPool this CA belongs to.
 	// +optional
 	CaPoolRef *string `json:"caPoolRef,omitempty"`
+
+	// CAState defines the operational lifecycle state of the CA.
+	// Initial creation strictly requires "staged".
+	// +kubebuilder:default=staged
+	// +optional
+	CAState CAState `json:"caState,omitempty"`
 }
 
 type CRLConfig struct {
@@ -238,7 +248,12 @@ const (
 
 // SecretConfig defines the configuration for the certificate secret.
 type SecretConfig struct {
-	// The name of the Secret that will hold the private key and signed certificate.
+	// SecretName is the name of the Kubernetes Secret that holds the signed
+	// certificate. For `Certificate` resources, this Secret contains the
+	// private key (`tls.key`), signed certificate (`tls.crt`), and CA
+	// certificate chain (`ca.crt`). For `CertificateAuthority` resources,
+	// this Secret contains only the signed CA certificate chain (`ca.crt`
+	// and `tls.crt`), while `tls.key` is left empty (`""`) by design.
 	SecretName string `json:"secretName"`
 
 	// Defines annotations and labels to be copied to the Secret.
@@ -258,7 +273,7 @@ type PrivateKeyConfig struct {
 	// key size of 384 will be used for `ECDSA` key algorithm and
 	// key size of 3072 will be used for `RSA` key algorithm.
 	// key size is ignored when using the `Ed25519` key algorithm.
-	// See go/gdch-horizontals/horizontals/SECURITY/SEC-HZ#SEC-HZ-19 for more information.
+	// 
 	// +optional
 	Algorithm PrivateKeyAlgorithm `json:"algorithm,omitempty"`
 
@@ -269,11 +284,10 @@ type PrivateKeyConfig struct {
 	// and will default to `384` if not specified.
 	// If `algorithm` is set to `Ed25519`, Size is ignored.
 	// No other values are allowed.
-	// See go/gdch-horizontals/horizontals/SECURITY/SEC-HZ#SEC-HZ-19 for more information.
+	// 
 	// +optional
 	Size int `json:"size,omitempty"`
 
-	// NOTE(hyyh): Future support for the user provided private key in secret or KMS can be added here
 }
 
 // SecretTemplate defines the default labels and annotations to be copied
@@ -300,6 +314,20 @@ const (
 
 	// Denotes the Ed25519 private key type.
 	Ed25519KeyAlgorithm PrivateKeyAlgorithm = "Ed25519"
+)
+
+// +kubebuilder:validation:Enum=staged;enabled;disabled;deleted
+type CAState string
+
+const (
+	// CAStateStaged indicates the CA is staged for pre-production validation.
+	CAStateStaged CAState = "staged"
+	// CAStateEnabled indicates the CA is active and serving requests.
+	CAStateEnabled CAState = "enabled"
+	// CAStateDisabled indicates the CA is disabled and not issuing new certificates.
+	CAStateDisabled CAState = "disabled"
+	// CAStateDeleted indicates the CA is marked for deletion.
+	CAStateDeleted CAState = "deleted"
 )
 
 type CertificateAuthorityStatus struct {

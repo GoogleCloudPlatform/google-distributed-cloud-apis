@@ -77,6 +77,19 @@ func (mt *MonitoringTarget) ConvertTo(dstRaw conversion.Hub) error {
 }
 
 // ConvertFrom converts from the Hub version (v1) to this version.
+//
+// The conversion is lossy: v1alpha1 has no representation for
+// `spec.metricsEndpoint`, so the field is dropped. A full declarative write
+// through v1alpha1 (`kubectl apply` of a complete manifest) is unaffected,
+// because that client declared its whole desired state in a schema without the
+// field. A partial write through v1alpha1 is not: the API server decodes the
+// stored object into the request version before applying the change, so
+//
+//	kubectl patch/label/annotate/edit against monitoring.gdc.goog/v1alpha1
+//	read-modify-write via the v1alpha1 typed client
+//
+// silently remove the field and the target falls back to
+// `podMetricsEndpoints`. Clients that manage `metricsEndpoint` must use v1.
 func (mt *MonitoringTarget) ConvertFrom(srcRaw conversion.Hub) error {
 	src := srcRaw.(*v1.MonitoringTarget)
 	mt.ObjectMeta = src.ObjectMeta

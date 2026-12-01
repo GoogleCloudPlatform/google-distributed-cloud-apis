@@ -148,11 +148,11 @@ const (
 	DataRestoreTimeout   ConditionReason = "DataRestoreTimeout"
 	ImagePatchingTimeout ConditionReason = "ImagePatchingTimeout"
 
-	StsStoppingTimeout               ConditionReason = "StatefulSetStoppingTimeout"
-	DataPatched                      ConditionReason = "DataPatched"
-	DataPatchingTimeout              ConditionReason = "DataPatchingTimeout"
-	DataPatchingFailed               ConditionReason = "DataPatchingFailed"
-	PreUppgradeBackupCreationTimeout ConditionReason = "PreUppgradeBackupCreationTimeout"
+	StsStoppingTimeout              ConditionReason = "StatefulSetStoppingTimeout"
+	DataPatched                     ConditionReason = "DataPatched"
+	DataPatchingTimeout             ConditionReason = "DataPatchingTimeout"
+	DataPatchingFailed              ConditionReason = "DataPatchingFailed"
+	PreUpgradeBackupCreationTimeout ConditionReason = "PreUpgradeBackupCreationTimeout"
 
 	RestoringDatabaseParameters               ConditionReason = "RestoringDatabaseParameters"
 	DatabaseParameterUpdateCompleted          ConditionReason = "DatabaseParameterUpdateCompleted"

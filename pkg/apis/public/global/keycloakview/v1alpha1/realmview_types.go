@@ -20,6 +20,7 @@ import (
 
 // +kubebuilder:object:root=true
 // +genclient
+// +gdcloud:manifest:relevant=false,oc=keycloak
 // Represents a view of a Realm.
 type RealmView struct {
 	metav1.TypeMeta   `json:",inline"`

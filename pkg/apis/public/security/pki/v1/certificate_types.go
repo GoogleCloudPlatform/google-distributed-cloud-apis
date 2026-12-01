@@ -66,6 +66,10 @@ type CertificateSpec struct {
 	// +optional
 	IPAddresses []string `json:"ipAddresses,omitempty"`
 
+	// URIs is a list of uniformResourceIdentifier subjectAltNames to be set on the Certificate.
+	// +optional
+	URIs []string `json:"uris,omitempty"`
+
 	// The requested 'duration' (i.e. lifetime) of the Certificate.
 	// +optional
 	Duration *metav1.Duration `json:"duration,omitempty"`
@@ -73,6 +77,12 @@ type CertificateSpec struct {
 	// RenewBefore implies the rotation time before the certificate expires.
 	// +optional
 	RenewBefore *metav1.Duration `json:"renewBefore,omitempty"`
+
+	// ExtendedKeyUsages specifies the requested X.509 extended key usages for the certificate.
+	// Valid values include "serverAuth" and "clientAuth".
+	// If omitted or empty, the reconciler preserves default behavior and avoids specifying usages.
+	// +optional
+	ExtendedKeyUsages []ExtendedKeyUsageBits `json:"extendedKeyUsages,omitempty"`
 
 	// Configuration of the Certificate secret.
 	SecretConfig SecretConfig `json:"secretConfig"`

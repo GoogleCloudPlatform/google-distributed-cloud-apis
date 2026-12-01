@@ -324,7 +324,7 @@ func validateProjectSelector(fPath *field.Path, pjSelector ProjectSelector) fiel
 		}
 	}
 
-	if pjSelector.Projects != nil && len(pjSelector.Projects.MatchNames) == 0 &&
+	if pjSelector.Projects != nil && len(pjSelector.Projects.MatchNames) != 1 &&
 		pjSelector.WorkloadSelector != nil &&
 		pjSelector.WorkloadSelector.LabelSelector != nil &&
 		pjSelector.WorkloadSelector.LabelSelector.Clusters != nil &&
@@ -338,8 +338,15 @@ func validateProjects(fPath *field.Path, pjs PolicyProjects) field.ErrorList {
 	if pjs.MatchNames == nil {
 		return field.ErrorList{field.Required(fPath.Child("matchNames"), "must not be nil")}
 	}
-	if len(pjs.MatchNames) > 1 {
-		return field.ErrorList{field.TooMany(fPath.Child("matchNames"), len(pjs.MatchNames), 1)}
+	if len(pjs.MatchNames) > MaxPolicyProjects {
+		return field.ErrorList{field.TooMany(fPath.Child("matchNames"), len(pjs.MatchNames), MaxPolicyProjects)}
+	}
+	seen := make(map[string]struct{}, len(pjs.MatchNames))
+	for i, name := range pjs.MatchNames {
+		if _, exists := seen[name]; exists {
+			return field.ErrorList{field.Duplicate(fPath.Child("matchNames").Index(i), name)}
+		}
+		seen[name] = struct{}{}
 	}
 	return nil
 }
@@ -381,13 +388,23 @@ func validateIPBlock(fPath *field.Path, ipBlock k8snetworkingv1.IPBlock) field.E
 		return field.ErrorList{field.Required(fPath.Child("cidr"), "must specify valid CIDR")}
 	}
 	var errs field.ErrorList
-	if _, _, err := net.ParseCIDR(ipBlock.CIDR); err != nil {
+	_, cidrIPNet, err := net.ParseCIDR(ipBlock.CIDR)
+	if err != nil {
 		errs = append(errs, field.Invalid(fPath.Child("cidr"), ipBlock.CIDR, err.Error()))
 	}
 
 	for i, except := range ipBlock.Except {
-		if _, _, err := net.ParseCIDR(except); err != nil {
+		_, exceptIPNet, err := net.ParseCIDR(except)
+		if err != nil {
 			errs = append(errs, field.Invalid(fPath.Child("except").Index(i), except, err.Error()))
+			continue
+		}
+		if cidrIPNet != nil {
+			cidrMaskLen, cidrBits := cidrIPNet.Mask.Size()
+			exceptMaskLen, exceptBits := exceptIPNet.Mask.Size()
+			if cidrBits != exceptBits || !cidrIPNet.Contains(exceptIPNet.IP) || cidrMaskLen >= exceptMaskLen {
+				errs = append(errs, field.Invalid(fPath.Child("except").Index(i), except, "must be a strict subset of cidr"))
+			}
 		}
 	}
 	return errs

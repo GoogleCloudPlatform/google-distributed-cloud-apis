@@ -38,6 +38,7 @@ type InstanceRestoreStatus struct {
 // +kubebuilder:printcolumn:JSONPath=".status.phase",name="Phase",type="string"
 // +kubebuilder:printcolumn:name="CompleteTime",type="string",JSONPath=".status.completeTime"
 // +kubebuilder:printcolumn:name="RestoredPointInTime",type="string",JSONPath=".status.restoredPointInTime"
+// +gdcloud:manifest:relevant=false,oc=dbs
 
 // InstanceRestore is the Schema for the InstanceRestore API
 type InstanceRestore struct {

@@ -24,6 +24,7 @@ import (
 // +kubebuilder:object:root=true
 // +kubebuilder:storageversion
 // +kubebuilder:subresource:status
+// +gdcloud:manifest:relevant=false,oc=quota
 
 // Defines the quota metrics, quotas and api rules for a service.
 // This roughly corresponds to the "quota" section of a OnePlatform

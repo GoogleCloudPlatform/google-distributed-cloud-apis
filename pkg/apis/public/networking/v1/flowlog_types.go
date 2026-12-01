@@ -15,6 +15,8 @@
 package v1
 
 import (
+	"time"
+
 	v1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -27,11 +29,11 @@ import (
 // +kubebuilder:storageversion
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
 // +kubebuilder:subresource:status
-// +gdcloud:manifest:relevant=true,oc=unet,component=networking,entities="flow-logs"
+// +kubebuilder:resource:shortName=fl
+// +gdcloud:manifest:relevant=true,oc=unet,component=network,entities="flow-logs"
 // +gdcloud:manifest:verbs=create;delete;describe;list;update
 // +gdcloud:manifest:rbac="create,delete,describe,list,update:flowlog-admin"
 // +gdcloud:manifest:rbac="describe,list:flowlog-viewer"
-// +gdcloud:manifest:skipcodegen=true
 type FlowLog struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
@@ -107,8 +109,14 @@ type Lifetime struct {
 	// +optional
 	Expiration *metav1.Time `json:"expiration,omitempty"`
 
-	// The amount of time the flow log will be active for, starting from
-	// when it is reconciled.
+	// The amount of time the flow log will be active for.
+	// For a zonal flow log, the duration starts when the flow log is reconciled
+	// in the zone.
+	// For a global flow log, the duration starts when the global `FlowLog`
+	// resource is created or its `spec` last changes, and every zone stops
+	// logging at the same time. A zone that receives the flow log late logs for
+	// a shorter period, and a zone that receives it after the duration has
+	// elapsed doesn't log.
 	// It includes the time required to propagate resources down to child
 	// clusters so the value should account for an additional buffer of around
 	// one minute to ensure that all clusters can begin logging and capture the
@@ -117,6 +125,27 @@ type Lifetime struct {
 	// +kubebuilder:validation:XValidation:rule="self == '' || duration(self) >= duration('1m')",message="Duration must be greater than 1 minute"
 	// +optional
 	Duration *metav1.Duration `json:"duration,omitempty"`
+}
+
+// EndTime resolves the lifetime into an absolute end time.
+//
+// Expiration takes precedence over Duration and is returned as is. Duration
+// is added to start. It returns false when l is nil or neither field is set,
+// meaning the flow log never expires.
+//
+// The result represents an absolute instant and keeps the location of its
+// input; callers that serialize it as a string must format it in UTC.
+func (l *Lifetime) EndTime(start time.Time) (metav1.Time, bool) {
+	switch {
+	case l == nil:
+		return metav1.Time{}, false
+	case !l.Expiration.IsZero(): // (*metav1.Time).IsZero is nil-safe.
+		return *l.Expiration, true
+	case l.Duration != nil:
+		return metav1.NewTime(start.Add(l.Duration.Duration)), true
+	default:
+		return metav1.Time{}, false
+	}
 }
 
 // Defines a collection of filter criteria that is applied at the
@@ -182,6 +211,7 @@ type FlowLogFilter struct {
 type FlowLogStatus struct {
 	// The current status of flow logs.
 	// Known condition types are:
+	// `Ready`: The flow log is reconciled and propagated successfully;
 	// `Reconciled`: The flow log is reconciled and provisioned successfully;
 	// and `Logging`: the flow log is currently reconciled and active.
 	//
@@ -213,6 +243,8 @@ type FlowLogStatus struct {
 	// The time the flow log becomes active.
 	// This field is set by reconciler when it first interacts with the object, or when the `FlowLogSpec` resource
 	// is changed.
+	// For a flow log replicated from a global `FlowLog`, this is the time the
+	// zone started logging, which can be later than in other zones.
 	//
 	// +optional
 	StartTime *metav1.Time `json:"startTime,omitempty"`
@@ -222,22 +254,44 @@ type FlowLogStatus struct {
 	// <ol>
 	// <li>When the flow has infinity life time (`FlowLogSpec.Lifetime` is
 	//     unspecified), `EndTime` may be empty.</li>
-	// <li>When `FlowLogSpec.Lifetime.Expiration`` is set, its value is copied
+	// <li>When `FlowLogSpec.Lifetime.Expiration` is set, its value is copied
 	//     to `EndTime` directly.</li>
 	// <li>When `FlowLogSpec.Lifetime.Duration` is set, `EndTime` will be set to
 	//     the value of `StartTime` added to the value of `FlowLogSpec.Lifetime.Duration`</li>
+	// <li>When the flow log is replicated from a global `FlowLog`, `EndTime` is
+	//     the end time computed once for the global `FlowLog` and is the same in
+	//     every zone. It takes precedence over the two cases above. If the zone
+	//     received the flow log after that time, `EndTime` is earlier than
+	//     `StartTime` and the flow log doesn't log in that zone.</li>
 	// </ol>
 	// +optional
 	EndTime *metav1.Time `json:"endTime,omitempty"`
 }
 
 const (
+	// FlowLogConditionReady indicates the flow log is reconciled and propagated successfully.
+	FlowLogConditionReady = "Ready"
 	// FlowLogConditionReconciled indicates the flow log is reconciled and
 	// provisioned successfully.
 	FlowLogConditionReconciled = "Reconciled"
 	// FlowLogConditionLogging indicates the flow log is currently reconciled and
 	// active (within lifetime).
 	FlowLogConditionLogging = "Logging"
+)
+
+const (
+	// FlowLogConditionReadyReasonReady indicates the flow log is reconciled and propagated successfully.
+	FlowLogConditionReadyReasonReady = "Ready"
+	// FlowLogConditionReadyReasonActiveFlowLogLimitExceeded indicates zonal creation was rejected because quota limit was reached.
+	FlowLogConditionReadyReasonActiveFlowLogLimitExceeded = "ActiveFlowLogLimitExceeded"
+	// FlowLogConditionReadyReasonReconciliationFailed indicates the flow log failed to reconcile.
+	FlowLogConditionReadyReasonReconciliationFailed = "ReconciliationFailed"
+	// FlowLogConditionReadyReasonPropagationFailed indicates the flow log failed to propagate to clusters.
+	FlowLogConditionReadyReasonPropagationFailed = "PropagationFailed"
+	// FlowLogConditionReadyReasonReconciling indicates the flow log is pending reconciliation or awaiting zonal FlowLog.
+	FlowLogConditionReadyReasonReconciling = "Reconciling"
+	// FlowLogConditionReadyReasonDeleting indicates the flow log is being deleted.
+	FlowLogConditionReadyReasonDeleting = "Deleting"
 )
 
 const (
@@ -258,7 +312,7 @@ const (
 	FlowLogConditionReconciledReasonSucceeded = "Succeeded"
 	// FlowLogConditionReconciledReasonFailed indicates the flow log failed to reconcile.
 	FlowLogConditionReconciledReasonFailed = "Failed"
-	// FlowLogConditionReconciledReasonFailed indicates the flow log is being pruned.
+	// FlowLogConditionReconciledReasonPruning indicates the flow log is being pruned.
 	FlowLogConditionReconciledReasonPruning = "Pruning"
 )
 

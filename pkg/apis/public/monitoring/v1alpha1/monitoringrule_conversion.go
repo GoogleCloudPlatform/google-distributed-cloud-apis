@@ -57,6 +57,28 @@ func (m *MonitoringRule) ConvertTo(dstRaw conversion.Hub) error {
 		if len(rule.GroupbyLabels) > 0 {
 			v1_rule.GroupbyLabels = append([]string(nil), rule.GroupbyLabels...)
 		}
+		if len(rule.InhibitedBy) > 0 {
+			v1_rule.InhibitedBy = make([]v1.InhibitByRule, len(rule.InhibitedBy))
+			for i, ib := range rule.InhibitedBy {
+				v1_rule.InhibitedBy[i] = v1.InhibitByRule{
+					Name:           ib.Name,
+					SourceAlert:    ib.SourceAlert,
+					SourceResource: ib.SourceResource,
+					Equal:          append([]string(nil), ib.Equal...),
+				}
+			}
+		}
+		if len(rule.Inhibits) > 0 {
+			v1_rule.Inhibits = make([]v1.InhibitTargetRule, len(rule.Inhibits))
+			for i, inh := range rule.Inhibits {
+				v1_rule.Inhibits[i] = v1.InhibitTargetRule{
+					Name:           inh.Name,
+					TargetAlert:    inh.TargetAlert,
+					TargetResource: inh.TargetResource,
+					Equal:          append([]string(nil), inh.Equal...),
+				}
+			}
+		}
 
 		dst.Spec.AlertRules = append(dst.Spec.AlertRules, v1_rule)
 	}
@@ -100,6 +122,28 @@ func (m *MonitoringRule) ConvertFrom(srcRaw conversion.Hub) error {
 		}
 		for k, v := range v1_rule.Annotations {
 			rule.Annotations[k] = v
+		}
+		if len(v1_rule.InhibitedBy) > 0 {
+			rule.InhibitedBy = make([]InhibitByRule, len(v1_rule.InhibitedBy))
+			for i, ib := range v1_rule.InhibitedBy {
+				rule.InhibitedBy[i] = InhibitByRule{
+					Name:           ib.Name,
+					SourceAlert:    ib.SourceAlert,
+					SourceResource: ib.SourceResource,
+					Equal:          append([]string(nil), ib.Equal...),
+				}
+			}
+		}
+		if len(v1_rule.Inhibits) > 0 {
+			rule.Inhibits = make([]InhibitTargetRule, len(v1_rule.Inhibits))
+			for i, inh := range v1_rule.Inhibits {
+				rule.Inhibits[i] = InhibitTargetRule{
+					Name:           inh.Name,
+					TargetAlert:    inh.TargetAlert,
+					TargetResource: inh.TargetResource,
+					Equal:          append([]string(nil), inh.Equal...),
+				}
+			}
 		}
 		m.Spec.AlertRules = append(m.Spec.AlertRules, rule)
 	}

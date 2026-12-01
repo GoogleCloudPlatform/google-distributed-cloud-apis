@@ -28,6 +28,9 @@ import (
 // +gdcloud:manifest:rbac="create:project-creator"
 // +gdcloud:manifest:rbac="delete,update:project-editor"
 // +gdcloud:manifest:skipcodegen=true
+// +kubebuilder:printcolumn:name="Ready",type="string",JSONPath=".status.conditions[?(@.type=='Ready')].status"
+// +kubebuilder:printcolumn:name="Reason",type="string",JSONPath=".status.conditions[?(@.type=='Ready')].reason"
+// +kubebuilder:printcolumn:name="Age",type="date",JSONPath=".metadata.creationTimestamp"
 // Represents a namespace that spans across multiple user clusters in an
 // organization. It is a namespaced resource, and the controller is expected to
 // watch reconcile `Project` objects in a preconfigured namespace.

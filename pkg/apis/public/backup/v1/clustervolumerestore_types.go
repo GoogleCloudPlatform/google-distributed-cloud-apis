@@ -45,10 +45,7 @@ type ClusterVolumeRestoreSpec struct {
 // +kubebuilder:printcolumn:name="State",type="string",JSONPath=".status.state"
 // Represents an API that wraps around the VolumeRestore custom resource.
 // +genclient
-// +gdcloud:manifest:relevant=true,oc=back,component=backup,entities="cluster-volume-restores"
-// +gdcloud:manifest:verbs=describe;list
-// +gdcloud:manifest:rbac="describe,list:organization-cluster-backup-admin"
-// +gdcloud:manifest:skipcodegen=true
+// +gdcloud:manifest:relevant=false,oc=back
 // Defines the schema for the `ClusterVolumeRestore` API.
 type ClusterVolumeRestore struct {
 	metav1.TypeMeta   `json:",inline"`

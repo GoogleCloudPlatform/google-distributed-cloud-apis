@@ -33,10 +33,9 @@ import (
 // +kubebuilder:printcolumn:name="Ready",type="string",JSONPath=".status.conditions[?(@.type==\"Ready\")].status"
 // +kubebuilder:printcolumn:name="SessionAffinity",type="string",JSONPath=".spec.sessionAffinity"
 // +gdcloud:manifest:relevant=true,oc=unet,component=compute,entities="backend-service-policies"
-// +gdcloud:manifest:verbs=create;delete;describe;list;update
-// +gdcloud:manifest:rbac="create,delete,describe,list,update:external-load-balancer-admin,internal-load-balancer-admin,load-balancer-developer,load-balancer-admin"
-// +gdcloud:manifest:rbac="describe,list:external-load-balancer-viewer,internal-load-balancer-viewer"
-// +gdcloud:manifest:skipcodegen=true
+// +gdcloud:manifest:verbs=create;delete;describe;list
+// +gdcloud:manifest:rbac="create,delete,describe,list,update:external-load-balancer-admin;internal-load-balancer-admin;load-balancer-developer;load-balancer-admin"
+// +gdcloud:manifest:rbac="describe,list:external-load-balancer-viewer;internal-load-balancer-viewer"
 type BackendServicePolicy struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`

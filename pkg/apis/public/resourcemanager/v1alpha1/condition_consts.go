@@ -19,6 +19,11 @@ const (
 	// a resource.
 	ReadyStatusType = "Ready"
 
+	// InfraReadyStatusType is the condition type that indicates local infrastructure
+	// resources (namespaces, secrets, service accounts) have been created on the
+	// management plane and local infrastructure control plane.
+	InfraReadyStatusType = "InfraReady"
+
 	// PropagatedStatusType is the condition type that indicates the resource is fully propagated
 	// to all user clusters.
 	PropagatedStatusType = "Propagated"
@@ -38,6 +43,34 @@ const (
 	// EgressNATType is the condition type that indicates the overall readiness of
 	// EgressNAT resources in the cluster.
 	EgressNATType = "EgressNATReady"
+)
+
+const (
+	// InfraReadyCondition is the condition type that indicates local infrastructure,
+	// namespaces, and service accounts have been successfully created on the
+	// management plane and local infrastructure control plane.
+	InfraReadyCondition = "InfraReady"
+
+	// InfraReadyReason indicates that local infrastructure resources were
+	// successfully created and reconciled.
+	InfraReadyReason = "InfraReady"
+
+	// InfraReconcilingReason indicates that local infrastructure creation is
+	// in progress.
+	InfraReconcilingReason = "InfraReconciling"
+
+	// InfraFailedReason indicates that local infrastructure creation or
+	// reconciliation failed.
+	InfraFailedReason = "InfraFailed"
+)
+
+const (
+	// RemoteProjectFinalizer is the finalizer used by RL2 to ensure remote user
+	// cluster resources are cleaned up before project deletion completes.
+	RemoteProjectFinalizer = "remote.project.finalizers." + Group
+
+	// RemotePSAFinalizer is the finalizer used by RL2 for remote service account cleanup.
+	RemotePSAFinalizer = "remote.psa.finalizers." + Group
 )
 
 const (
@@ -109,6 +142,14 @@ const (
 	// TerminatingCondition is the condition type that indicates that the resource is being
 	// deleted.
 	TerminatingCondition = "Terminating"
+
+	// InfraTerminatingCondition indicates local infrastructure, credentials,
+	// and service accounts are being deleted by RL1.
+	InfraTerminatingCondition = "InfraTerminating"
+
+	// RemoteTerminatingCondition indicates remote user cluster resources
+	// are being pruned by RL2.
+	RemoteTerminatingCondition = "RemoteTerminating"
 
 	// TerminatingFailedReason indicates the resource terminating process failed.
 	TerminatingFailedReason = "TerminatingFailed"

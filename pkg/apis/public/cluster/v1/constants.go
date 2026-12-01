@@ -59,6 +59,14 @@ const (
 	// default CPU worker NodePool size.
 	SharedServiceClusterDefaultWorkerCount = 2
 
+	// SharedServiceClusterDefaultWorkerAutoscalingMinNodes is the shared service cluster
+	// default CPU worker NodePool minimum node count when autoscaling is enabled.
+	SharedServiceClusterDefaultWorkerAutoscalingMinNodes = 2
+
+	// SharedServiceClusterDefaultWorkerAutoscalingMaxNodes is the shared service cluster
+	// default CPU worker NodePool maximum node count when autoscaling is enabled.
+	SharedServiceClusterDefaultWorkerAutoscalingMaxNodes = 5
+
 	// SharedServiceClusterPodCIDRMaskSize is pod CIDR mask size of the shared
 	// service cluster.
 	SharedServiceClusterPodCIDRMaskSize = 17
@@ -73,6 +81,12 @@ const (
 
 	// GPUWorkerTaintKey is the taint key of the GPU worker nodes.
 	GPUWorkerTaintKey = "cluster.gdc.goog/gpu-worker"
+
+	// TPUWorkerTaintKey is the taint key of the TPU worker nodes.
+	TPUWorkerTaintKey = "cluster.gdc.goog/tpu-worker"
+
+	// TPUWorkerLabelKey is the label key of the TPU worker nodes.
+	TPUWorkerLabelKey = "cluster.gdc.goog/tpu-worker"
 
 	// DedicatedNodeTaintKeyPrefix is the taint key for dedicated nodes.
 	DedicatedNodeTaintKeyPrefix = "cluster.gdc.goog/dedicated-node-"

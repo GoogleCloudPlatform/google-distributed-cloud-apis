@@ -74,6 +74,7 @@ type AICSApplicationStatus struct {
 // +kubebuilder:storageversion
 // +kubebuilder:subresource:status
 // +kubebuilder:printcolumn:name="Age",type="date",JSONPath=".metadata.creationTimestamp"
+// +gdcloud:manifest:relevant=false,oc=aics
 
 // AICSPackage is the Schema for the packages API
 type AICSPackage struct {

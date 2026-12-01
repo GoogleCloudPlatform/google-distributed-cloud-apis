@@ -32,6 +32,11 @@ import (
 // Represents a load balancer configuration.
 //
 // +kubebuilder:printcolumn:name="HealthCheck",type="string",JSONPath=".spec.healthCheckName"
+// +gdcloud:manifest:relevant=true,oc=unet,component=compute,entities="backend-services"
+// +gdcloud:manifest:verbs=create;delete;describe;list;add-backend
+// +gdcloud:manifest:rbac="create,delete,describe,list,add-backend:external-load-balancer-admin,internal-load-balancer-admin,load-balancer-developer,load-balancer-admin"
+// +gdcloud:manifest:rbac="describe,list:external-load-balancer-viewer,internal-load-balancer-viewer"
+// +gdcloud:manifest:skipcodegen=true
 type BackendService struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`

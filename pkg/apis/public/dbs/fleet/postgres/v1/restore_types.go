@@ -41,6 +41,9 @@ type RestoreStatus struct {
 // +kubebuilder:printcolumn:JSONPath=".status.phase",name="Phase",type="string"
 // +kubebuilder:printcolumn:name="CompleteTime",type="string",JSONPath=".status.completeTime"
 // +kubebuilder:printcolumn:name="RestoredPointInTime",type="string",JSONPath=".status.restoredPointInTime"
+// +gdcloud:manifest:relevant=true,oc=dbs,component=database,entities="clusters",skipcodegen=true
+// +gdcloud:manifest:verbs=restore
+// +gdcloud:manifest:rbac="restore:organization-db-admin"
 
 // Restore is the Schema for the restores API
 type Restore struct {

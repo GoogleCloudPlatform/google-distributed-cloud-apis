@@ -20,6 +20,7 @@ import (
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
+// +gdcloud:manifest:relevant=false,oc=keycloak
 
 // Represents a managed instance of a Keycloak server.
 // +genclient

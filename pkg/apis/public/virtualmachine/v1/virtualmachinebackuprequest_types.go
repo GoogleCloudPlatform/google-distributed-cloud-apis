@@ -26,6 +26,8 @@ type VirtualMachineBackupRequestSpec struct {
 	// Re-uses the pre-existing `VirtualMachineBackupPlan` made from this template, if there is one.
 	// The `VirtualMachineBackupPlanTemplate` must live in the same `namespace` as this request.
 	// Specify **only one** of either `VirtualMachineBackupPlanTemplate` OR `VirtualMachineBackupPlan`.
+	// Deprecated: this field is being deprecated. It continues to work until
+	// at least November 2, 2027. Use `virtualMachineBackupPlan` instead.
 	// +optional
 	VirtualMachineBackupPlanTemplate string `json:"virtualMachineBackupPlanTemplate,omitempty"`
 
@@ -50,6 +52,17 @@ type VirtualMachineBackupRequestSpec struct {
 	// +kubebuilder:validation:XValidation:rule=`self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')`,message="VirtualMachineBackupName must be a valid DNS-1123 subdomain (lowercase alphanumeric, '-', or '.')."
 	// +kubebuilder:validation:MaxLength=253
 	VirtualMachineBackupName string `json:"virtualMachineBackupName,omitempty"`
+
+	// The number of days from the creation of this backup for which deletion is blocked.
+	// +optional
+	DeleteLockDays *uint `json:"deleteLockDays,omitempty"`
+
+	// The number of days to keep this backup for, after which it is
+	// automatically deleted. If this field is not specified or set to `0`, it means the backup is not
+	// automatically deleted. For backups automatically created from a backup schedule, this field is assigned
+	// the value of `BackupPlan.RetentionPolicy.backup_default_retain_days`.
+	// +optional
+	RetainDays *uint `json:"retainDays,omitempty"`
 }
 
 // Defines the observed state of VirtualMachineBackupRequest.

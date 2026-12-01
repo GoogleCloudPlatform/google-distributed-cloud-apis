@@ -384,6 +384,29 @@ type ReplicationPhysicalDownstreamSpec struct {
 	//
 	// If set to nil or empty then no slot names will be allowed.
 	ReplicationSlotsAllowList []string `json:"replicationSlotsAllowList,omitempty"`
+
+	// Backoff specifies the backoff parameters for retrying failed replication setup attempts.
+	// If unset, sane defaults (1s initial delay, factor 2) will be used.
+	// +optional
+	Backoff *ReplicationBackoffSpec `json:"backoff,omitempty"`
+}
+
+// +kubebuilder:object:generate=true
+type ReplicationBackoffSpec struct {
+	// InitialDelay is the initial delay before retrying a failed replication setup attempt.
+	// If unset, defaults to 1s.
+	// +optional
+	InitialDelay *metav1.Duration `json:"initialDelay,omitempty"`
+
+	// MaxDelay is the maximum delay between replication setup retry attempts.
+	// Exponential backoff will be capped at (1 << 30)s (~34 years) to prevent overflow.
+	// +optional
+	MaxDelay *metav1.Duration `json:"maxDelay,omitempty"`
+
+	// Factor is the multiplier applied to the delay after each failed attempt.
+	// If unset or <= 0, defaults to 2.
+	// +optional
+	Factor *int `json:"factor,omitempty"`
 }
 
 // +kubebuilder:object:generate=true

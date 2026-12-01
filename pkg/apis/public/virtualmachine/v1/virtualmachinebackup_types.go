@@ -20,6 +20,17 @@ import (
 	backupv1 "github.com/googlecloudplatform/google-distributed-cloud-apis/pkg/apis/public/backup/v1"
 )
 
+// Defines the retention policy for a backup.
+type VirtualMachineRetentionPolicy struct {
+	// The number of days from the creation of this backup for which deletion is blocked.
+	// +optional
+	DeleteLockDays *uint `json:"deleteLockDays,omitempty"`
+
+	// The number of days to keep this backup for, after which it is automatically deleted.
+	// +optional
+	RetainDays *uint `json:"retainDays,omitempty"`
+}
+
 // Defines the desired state of `VirtualMachineBackup`.
 type VirtualMachineBackupSpec struct {
 
@@ -30,6 +41,18 @@ type VirtualMachineBackupSpec struct {
 
 	// Defines the configuration and scope of the backup.
 	BackupConfig VirtualMachineBackupConfig `json:"backupConfig"`
+
+	// The lifecycle of this backup.
+	// +optional
+	RetentionPolicy *VirtualMachineRetentionPolicy `json:"retentionPolicy,omitempty"`
+
+	// Specifies whether the backup resource was created manually.
+	// If `True`, this backup has been created manually.
+	// If `False`, this Backup has been created automatically from the
+	// backup plan schedule.
+	// +optional
+	// +kubebuilder:default:=false
+	Manual bool `json:"manual,omitempty"`
 }
 
 // Defines the observed state of a `VirtualMachineBackup`.

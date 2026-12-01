@@ -60,7 +60,6 @@ func (loggingrule *LoggingRule) Validate() error {
 			allErrs = append(allErrs, field.Required(specPath.Index(i).Key(errorcodeLabel), ""))
 		}
 
-		//TODO(b/441246561) After OC adher to alerting standards obs-alert-01 make _gdch_project required label
 		_, resourceOK := alertRule.Labels[resourceLabel]
 		_, gdchProjectOK := alertRule.Labels[gdchProjectLabel]
 		if !resourceOK && !gdchProjectOK {

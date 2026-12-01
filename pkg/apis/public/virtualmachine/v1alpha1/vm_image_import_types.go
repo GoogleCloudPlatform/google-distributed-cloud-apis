@@ -35,7 +35,6 @@ type VirtualMachineImageImport struct {
 	Status VirtualMachineImageImportStatus `json:"status,omitempty"`
 }
 
-// TODO(b/277386522) Remove "under development" comments once VMM_BYO_IMG feature gate is on in production.
 
 // VirtualMachineImageImportSpec specifies the source and metadata for the image
 // to be created.

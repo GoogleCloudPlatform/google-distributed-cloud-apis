@@ -17,7 +17,8 @@ package v1alpha1
 import (
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/apimachinery/pkg/util/sets"
+
+	vmv1 "github.com/googlecloudplatform/google-distributed-cloud-apis/pkg/apis/public/virtualmachine/v1"
 )
 
 // OSName is the set of OS'es that can be used in OS.
@@ -27,32 +28,29 @@ type OSName string
 // OS name in GCE https://cloud.google.com/compute/docs/images/os-details. Refer the
 // naming in GCE in https://cloud.google.com/sdk/gcloud/reference/compute/images/import#--os
 const (
-	Ubuntu_2004   OSName = "ubuntu-2004"
-	Ubuntu_2204   OSName = "ubuntu-2204"
-	Ubuntu_2404   OSName = "ubuntu-2404"
-	Windows_2019  OSName = "windows-2019"
-	Windows_2022  OSName = "windows-2022"
-	Windows_2025  OSName = "windows-2025"
-	Windows_10    OSName = "windows-10"
-	Windows_11    OSName = "windows-11"
-	RHEL_8        OSName = "rhel-8"
-	ROCKY_LINUX_8 OSName = "rocky-linux-8"
-	ROCKY_LINUX_9 OSName = "rocky-linux-9"
+	Ubuntu_2004            OSName = "ubuntu-2004"
+	Ubuntu_2204            OSName = "ubuntu-2204"
+	Ubuntu_2404            OSName = "ubuntu-2404"
+	Windows_2019           OSName = "windows-2019"
+	Windows_2022           OSName = "windows-2022"
+	Windows_2025           OSName = "windows-2025"
+	Windows_10             OSName = "windows-10"
+	Windows_11             OSName = "windows-11"
+	RHEL_8                 OSName = "rhel-8"
+	RHEL_9                 OSName = "rhel-9"
+	ROCKY_LINUX_8          OSName = "rocky-linux-8"
+	ROCKY_LINUX_9          OSName = "rocky-linux-9"
+	GDC_NODE_ROCKY_LINUX_8 OSName = "gdc-node-rocky-linux-8"
+	GDC_NODE_ROCKY_LINUX_9 OSName = "gdc-node-rocky-linux-9"
 )
 
-var SupportedOSNames = sets.NewString(
-	string(Ubuntu_2004),
-	string(Ubuntu_2204),
-	string(Ubuntu_2404),
-	string(Windows_2019),
-	string(Windows_2022),
-	string(Windows_2025),
-	string(Windows_10),
-	string(Windows_11),
-	string(RHEL_8),
-	string(ROCKY_LINUX_8),
-	string(ROCKY_LINUX_9),
-)
+// SupportedOSNames are the customer OS names accepted by
+// `gdcloud artifacts vm-images package --os`, derived from the v1 OS catalog.
+var SupportedOSNames = vmv1.PackagableVMOSNames.Clone()
+
+// SupportedNodeVMOSNames are the valid OS names for GDC Node OS VM images,
+// derived from the v1 OS catalog.
+var SupportedNodeVMOSNames = vmv1.NodeVMOSNames.Clone()
 
 // +kubebuilder:object:root=true
 // +genclient

@@ -15,15 +15,27 @@
 package v1
 
 import (
+	corev1alpha1 "github.com/googlecloudplatform/google-distributed-cloud-apis/pkg/apis/core/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	vmv1 "github.com/googlecloudplatform/google-distributed-cloud-apis/pkg/apis/public/virtualmachine/v1"
 )
 
 const (
-	// PropagationConditionType is the condition type that indicates the global
-	// virtualmachine image is fully propagated to all zones.
+	// PropagationConditionType is the condition type, set on each entry of
+	// .status.zones, that indicates whether the global virtualmachine image is
+	// propagated to that zone.
 	PropagationConditionType = "Propagated"
+
+	// VirtualMachineImageReadyConditionType is the condition type that indicates
+	// whether a user-imported (BYO) global virtualmachine image is propagated to
+	// all zones other than its source zone. Golden and node images exist in every
+	// zone and don't set it.
+	VirtualMachineImageReadyConditionType = "Ready"
+
+	// Ready condition reasons.
+	VMImageReasonAllZonesPropagated    = "AllZonesPropagated"
+	VMImageReasonZonePropagationFailed = "ZonePropagationFailed"
 )
 
 // Represents the disk image that can be used on virtual machine.
@@ -31,6 +43,7 @@ const (
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
 // +kubebuilder:resource:shortName={vmimage, vmimages}
+// +gdcloud:manifest:relevant=false,oc=vmm
 type VirtualMachineImage struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
@@ -47,7 +60,11 @@ type VirtualMachineImageStatus struct {
 
 	// A list of any errors that occurred during the reconciliation of this resource.
 	// +optional
+	// Deprecated: Errors is deprecated. Please use ErrorStatus instead.
 	Errors []vmv1.VMMError `json:"errors,omitempty"`
+	// ErrorStatus contains any errors that occurred during the reconciliation of this resource.
+	// +optional
+	ErrorStatus *corev1alpha1.ErrorStatus `json:"errorStatus,omitempty"`
 
 	// The list of zones where this Virtual Machine Image is stored.
 	// +optional

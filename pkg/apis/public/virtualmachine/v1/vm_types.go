@@ -15,6 +15,8 @@
 package v1
 
 import (
+	"fmt"
+
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/sets"
@@ -29,6 +31,10 @@ type VirtualMachineRunningState string
 const (
 	VMGroup = "vm." + Group
 
+	// HotpluggableDisksAnnotation denotes whether all disks for this VM should
+	// be added as hotpluggable.
+	HotpluggableDisksAnnotation = "vm.virtualmachine.gdc.goog/hotpluggable-disks"
+
 	// Indicates the VM running state.
 	// A `VirtualMachine` instance gets respawned if the previous instance failed in an error state, or was shutdown within the guest.
 	VirtualMachineRunningStateRunning VirtualMachineRunningState = "Running"
@@ -39,7 +45,7 @@ const (
 
 type VirtualMachineState string
 
-// VirtualMachineTransitionKey represents a transition key, which is either a VirtualMachineState or a VirtualMachineStateReason.
+// VirtualMachineTransitionKey represents a transition key, which is either a VirtualMachineState or a condition transition formatted as conditionType/conditionReason.
 type VirtualMachineTransitionKey string
 
 // Valid states of a virtual machine.
@@ -89,6 +95,8 @@ const (
 	NetworkNotFound VirtualMachineStateReason = "NetworkNotFound"
 	// VirtualMachineType the VM refers to is not found or is being deleted.
 	MachineTypeNotFound VirtualMachineStateReason = "MachineTypeNotFound"
+	// MachineTypeHardwareIncompatible indicates that the VirtualMachineType the VM refers to is not supported by the available cluster hardware.
+	MachineTypeHardwareIncompatible VirtualMachineStateReason = "MachineTypeHardwareIncompatible"
 	// VirtualMachineDisk the VM attaches is not found or is being deleted.
 	MachineDiskNotFound VirtualMachineStateReason = "VirtualMachineDiskNotFound"
 	// VirtualMachineDisk the VM attaches is being provisioned or is not ready.
@@ -150,6 +158,91 @@ const (
 	ReasonNotMigratableSkipAnnotation   = "SkipLiveMigrationAnnotation"
 	ReasonNotMigratableMaxAttempts      = "MaxMigrationAttemptsExceeded"
 	ReasonNotMigratableWebhookRejection = "WebhookRejection"
+
+	// ConditionTypeDisksReady means whether all attached disks are provisioned and ready.
+	ConditionTypeDisksReady = "DisksReady"
+	// ConditionTypeTemplateDisksProvisioned means whether all template-based disks were created.
+	ConditionTypeTemplateDisksProvisioned = "TemplateDisksProvisioned"
+
+	// Reasons for 'DisksReady' condition.
+	ConditionReasonVMAllDisksReady                 = "AllDisksReady"
+	ConditionReasonVMDiskNotFound                  = "DiskNotFound"
+	ConditionReasonVMDiskLookupFailed              = "DiskLookupFailed"
+	ConditionReasonVMDiskPreparationFailed         = "DiskPreparationFailed"
+	ConditionReasonVMDiskConfigurationFailed       = "DiskConfigurationFailed"
+	ConditionReasonVMDiskImageMetadataLookupFailed = "DiskImageMetadataLookupFailed"
+	ConditionReasonVMHAConfigFetchFailed           = "HAConfigFetchFailed"
+	ConditionReasonVMDisksSyncFailed               = "DisksSyncFailed"
+	ConditionReasonVMAttachmentInProgress          = "AttachmentInProgress"
+	ConditionReasonVMDetachmentInProgress          = "DetachmentInProgress"
+	ConditionReasonVMDiskAttachmentFailed          = "DiskAttachmentFailed"
+	ConditionReasonVMDiskDetachmentFailed          = "DiskDetachmentFailed"
+
+	// Reasons for 'TemplateDisksProvisioned' condition.
+	ConditionReasonVMTemplateDisksCreated           = "TemplateDisksCreated"
+	ConditionReasonVMDiskTemplateNotFound           = "DiskTemplateNotFound"
+	ConditionReasonVMDiskTemplateFetchFailed        = "DiskTemplateFetchFailed"
+	ConditionReasonVMTemplateDiskCountMismatch      = "TemplateDiskCountMismatch"
+	ConditionReasonVMTemplateDiskLookupFailed       = "TemplateDiskLookupFailed"
+	ConditionReasonVMDiskCreationFromTemplateFailed = "DiskCreationFromTemplateFailed"
+
+	// ConditionTypeNetworkInterfacesReady means whether all network interfaces are configured and
+	// have IPs.
+	ConditionTypeNetworkInterfacesReady = "NetworkInterfacesReady"
+
+	// Reasons for 'NetworkInterfacesReady' condition.
+	ConditionReasonVMInterfacesConfigured    = "InterfacesConfigured"
+	ConditionReasonVMInterfacesPending       = "InterfacesPending"
+	ConditionReasonVMInterfaceCreationFailed = "InterfaceCreationFailed"
+	ConditionReasonVMInterfaceUpdateFailed   = "InterfaceUpdateFailed"
+	ConditionReasonVMNetworkNotFound         = "NetworkNotFound"
+	ConditionReasonVMIPAMAllocationPending   = "IPAMAllocationPending"
+	ConditionReasonVMSubnetAllocationFailed  = "SubnetAllocationFailed"
+	ConditionReasonVMIPAMClaimFailed         = "IPAMClaimFailed"
+	ConditionReasonVMInterfaceDeletionFailed = "InterfaceDeletionFailed"
+
+	// ConditionTypeAcceleratedNetworkingReady means whether vhost-net and bare-metal optimizations are ready.
+	ConditionTypeAcceleratedNetworkingReady = "AcceleratedNetworkingReady"
+
+	// Reasons for 'AcceleratedNetworkingReady' condition.
+	ConditionReasonVMAccelerationConfigured = "AccelerationConfigured"
+	ConditionReasonVMTypeNotFound           = "VMTypeNotFound"
+	ConditionReasonVMTypeFetchFailed        = "VMTypeFetchFailed"
+	ConditionReasonVMBMTypeMappingFailed    = "BMTypeMappingFailed"
+
+	// ConditionTypeDiskConnectionKeepAliveReady means whether disk connection keep-alive pod is ready.
+	ConditionTypeDiskConnectionKeepAliveReady = "DiskConnectionKeepAliveReady"
+
+	// Reasons for 'DiskConnectionKeepAliveReady' condition.
+	ConditionReasonVMPodRunning        = "PodRunning"
+	ConditionReasonVMPodFailed         = "PodFailed"
+	ConditionReasonVMPodCreationFailed = "PodCreationFailed"
+	ConditionReasonVMPodPending        = "PodPending"
+
+	// ConditionTypePackageRepoConfigured means whether the default startup
+	// script for package repo configuration has been injected.
+	ConditionTypePackageRepoConfigured = "PackageRepoConfigured"
+
+	// Reasons for 'PackageRepoConfigured' condition.
+	ConditionReasonVMConfigInjected         = "ConfigInjected"
+	ConditionReasonVMConfigInjectionFailed  = "ConfigInjectionFailed"
+	ConditionReasonVMConfigInjectionPending = "ConfigInjectionPending"
+
+	// ConditionTypeMetadataInitialized means whether DB metadata resources are
+	// successfully provisioned.
+	ConditionTypeMetadataInitialized = "MetadataInitialized"
+
+	// Reasons for 'MetadataInitialized' condition.
+	ConditionReasonVMMetadataInitialized           = "MetadataInitialized"
+	ConditionReasonVMMetadataInitializationPending = "MetadataInitializationPending"
+
+	// ConditionTypeCleanupComplete means whether the resources that depend on
+	// the VM are deleted.
+	ConditionTypeCleanupComplete = "CleanupComplete"
+
+	// Reasons for 'CleanupComplete' condition.
+	ConditionReasonVMCleanupPending = "CleanupPending"
+	ConditionReasonVMCleanupFailed  = "CleanupFailed"
 )
 
 const (
@@ -183,6 +276,8 @@ type VirtualMachineProvisionTime struct {
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
 // +kubebuilder:resource:shortName={gvm,gvms,vm,vms}
+// +kubebuilder:printcolumn:name="Machine Type",type="string",JSONPath=".spec.compute.virtualMachineType"
+// +kubebuilder:printcolumn:name="Internal IP Addresses",type="string",JSONPath=".status.network.interfaces[*].ipAddresses[*]"
 // +kubebuilder:printcolumn:name="Status",type="string",JSONPath=".status.state"
 // +kubebuilder:printcolumn:name="Age",type="date",JSONPath=".metadata.creationTimestamp"
 // +genclient
@@ -190,7 +285,7 @@ type VirtualMachineProvisionTime struct {
 // +gdcloud:manifest:entities="instances",verbs=create;delete;list;describe;start;stop;reset;add-metadata;remove-metadata,skipcodegen=true
 // +gdcloud:manifest:rbac="list,describe:project-vm-viewer"
 // +gdcloud:manifest:rbac="create,delete,list,describe,start,stop,reset,add-metadata,remove-metadata:project-vm-admin"
-// +gdcloud:manifest:entities="instances",verbs=add-access-config;attach-disk;delete-access-config;update;update-access-config,skipcodegen=true
+// +gdcloud:manifest:entities="instances",verbs=add-access-config;attach-disk;delete-access-config;update;update-access-config,skipcodegen=false
 // +gdcloud:manifest:rbac="add-access-config,attach-disk,delete-access-config,update,update-access-config:project-vm-admin"
 // Represents the Virtual Machine's configuration and state.
 type VirtualMachine struct {
@@ -481,11 +576,16 @@ type SubnetReference struct {
 }
 
 // Wrapper for all VMM errors, including error codes.
+
+// Contains the observed state of the Virtual Machine.
+
+// Wrapper for all VMM errors, including error codes.
+// +optional
+// Deprecated: VMMError is deprecated. Please use ErrorStatus instead.
 type VMMError struct {
 	corev1alpha1.BaseError `json:",inline"`
 }
 
-// Contains the observed state of the Virtual Machine.
 type VirtualMachineStatus struct {
 	// Observed state of the VM.
 	// +optional
@@ -535,7 +635,11 @@ type VirtualMachineStatus struct {
 
 	// A list of any errors that occurred during the reconciliation of this resource.
 	// +optional
+	// Deprecated: Errors is deprecated. Please use ErrorStatus instead.
 	Errors []VMMError `json:"errors,omitempty"`
+	// ErrorStatus contains any errors that occurred during the reconciliation of this resource.
+	// +optional
+	ErrorStatus *corev1alpha1.ErrorStatus `json:"errorStatus,omitempty"`
 }
 
 // VirtualMachineTransitionTime represents a transition time with a key.
@@ -647,6 +751,11 @@ type VirtualMachineList struct {
 	Items           []VirtualMachine `json:"items"`
 }
 
+// VirtualMachineConditionTransitionKey returns a transition key formatted as conditionType/conditionReason.
+func VirtualMachineConditionTransitionKey(conditionType, conditionReason string) VirtualMachineTransitionKey {
+	return VirtualMachineTransitionKey(fmt.Sprintf("%s/%s", conditionType, conditionReason))
+}
+
 // GetTransitionTime returns the transition time for the specified key if present.
 func (s *VirtualMachineStatus) GetTransitionTime(key VirtualMachineTransitionKey) (metav1.Time, bool) {
 	for _, t := range s.TransitionTime {
@@ -677,3 +786,11 @@ func init() {
 		&VirtualMachineList{},
 	)
 }
+
+const (
+	// Event Reasons
+
+	EventReasonSyncDisksSuccessful           = "SyncDisksSuccessful"
+	EventReasonDiskProcessingSuccessful      = "DiskProcessingSuccessful"
+	EventReasonInterfaceProcessingSuccessful = "InterfaceProcessingSuccessful"
+)

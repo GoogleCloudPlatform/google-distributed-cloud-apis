@@ -33,6 +33,8 @@ type ClusterBackupConfig struct {
 	BackupRepositoryRef string `json:"backupRepositoryName,omitempty"`
 
 	// The name of the `ClusterBackupRepositoryRef` resource identifying the secondary storage for this `ClusterBackupPlan` resource.
+	// Deprecated: this field is being deprecated. It continues to work until
+	// at least November 2, 2027. Use `backupRepositoryName` instead.
 	// +optional
 	ClusterBackupRepositoryRef string `json:"clusterBackupRepositoryName,omitempty"`
 

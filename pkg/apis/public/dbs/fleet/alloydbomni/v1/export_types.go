@@ -12,20 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-/*
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-*/
-
 package v1
 
 import (
@@ -50,12 +36,13 @@ type ExportStatus struct {
 	eeexportapi.ExportStatus `json:",inline"`
 }
 
-//+kubebuilder:object:root=true
-//+kubebuilder:subresource:status
+// +kubebuilder:object:root=true
+// +kubebuilder:subresource:status
 // +kubebuilder:storageversion
-//+kubebuilder:printcolumn:JSONPath=".spec.dbclusterRef",name="DBCluster Name",type="string"
-//+kubebuilder:printcolumn:JSONPath=".spec.exportLocation.type",name="ObjectStore",type="string"
-//+kubebuilder:printcolumn:JSONPath=`.status.phase`,name="Phase",type="string"
+// +kubebuilder:printcolumn:JSONPath=".spec.dbclusterRef",name="DBCluster Name",type="string"
+// +kubebuilder:printcolumn:JSONPath=".spec.exportLocation.type",name="ObjectStore",type="string"
+// +kubebuilder:printcolumn:JSONPath=`.status.phase`,name="Phase",type="string"
+// +gdcloud:manifest:relevant=false,oc=dbs
 
 // Export is the Schema for the export API.
 type Export struct {

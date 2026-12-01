@@ -33,6 +33,7 @@ import (
 // +kubebuilder:printcolumn:name="Reason",type="string",JSONPath=".status.conditions[?(@.type=='BucketReady')].reason",description="Reason of the Bucket Readiness"
 // +kubebuilder:printcolumn:name="Message",type="string",JSONPath=".status.conditions[?(@.type=='BucketReady')].message",description="Message from the controller"
 // +kubebuilder:storageversion
+// +gdcloud:manifest:relevant=false,oc=obj
 // Defines the schema for the Buckets API.
 // +genclient
 type Bucket struct {

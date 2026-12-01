@@ -26,6 +26,7 @@ import (
 // +kubebuilder:printcolumn:name="Ready",JSONPath=".status.conditions[?(@.type=='Ready')].status",type=string
 // +kubebuilder:resource:scope=Cluster
 // +kubebuilder:storageversion
+// +gdcloud:manifest:relevant=false,oc=obj
 // Defines the schema for the BucketLocationReplica API.
 // +genclient
 // +genclient:nonNamespaced
@@ -51,6 +52,16 @@ type BucketLocationReplicaList struct {
 	metav1.TypeMeta `json:",inline"`
 	metav1.ListMeta `json:"metadata,omitempty"`
 	Items           []BucketLocationReplica `json:"items"`
+}
+
+func (blr *BucketLocationReplica) ZoneNames() []string {
+	if blr == nil {
+		return []string{}
+	}
+	if blr.Spec.LocationType == RegionalLocationType {
+		return zoneNamesFromLabels(blr.GetLabels())
+	}
+	return blr.Spec.ZoneNames()
 }
 
 func init() {

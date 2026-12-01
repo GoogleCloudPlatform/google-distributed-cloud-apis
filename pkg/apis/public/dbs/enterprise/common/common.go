@@ -37,13 +37,11 @@ const (
 
 	// AnnotationPreSuccessStartTime indicates the timestamp when the switchover's internal
 	// phase switch to PreSuccess phase
-	// TODO(b/430108661) refactor the annotation to be a field in switchover CR.
 	AnnotationPreSuccessStartTime = "switchover.dbadmin.goog/preSuccessStartTime"
 
 	DBPortName = "db"
 
 	// Deprecated: Use InstanceHealth object instead
-	// TODO(b/503779273): these constants should be deleted after migrating new health check controls are complete
 	AnnotationHealthcheckFailures    = "dbs.internal.dbadmin.goog/consecutiveHealthcheckFailures"
 	AnnotationLastHealthcheckRunTime = "dbs.internal.dbadmin.goog/lastHealthcheckRunTime"
 )

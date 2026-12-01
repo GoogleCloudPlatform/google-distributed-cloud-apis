@@ -23,6 +23,13 @@ import (
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
+// +gdcloud:manifest:relevant=true,oc=iam,multigroup=true
+// +gdcloud:manifest:entities="projects",verbs=add-iam-policy-binding;remove-iam-policy-binding;get-iam-policy,skipcodegen=true
+// +gdcloud:manifest:rbac="add-iam-policy-binding,remove-iam-policy-binding:organization-iam-admin,project-iam-admin"
+// +gdcloud:manifest:rbac="get-iam-policy:organization-iam-viewer,project-iam-viewer"
+// +gdcloud:manifest:entities="organizations",verbs=add-iam-policy-binding;remove-iam-policy-binding;get-iam-policy,skipcodegen=true
+// +gdcloud:manifest:rbac="add-iam-policy-binding,remove-iam-policy-binding:organization-iam-admin,project-iam-admin"
+// +gdcloud:manifest:rbac="get-iam-policy:organization-iam-viewer,project-iam-viewer"
 
 // IAMRoleBinding references a global IAMRole and adds who information via Subject.
 // +genclient

@@ -77,7 +77,6 @@ type RestoreStatus struct {
 	CompleteTime *metav1.Time `json:"completeTime,omitempty"`
 	// Actual point-in-time this restore brings the target DBCluster into.
 	// Might be different from value specified in spec.PointInTime.
-	// nullon(samwise-fleet)
 	// +optional
 	RestoredPointInTime *metav1.Time `json:"restoredPointInTime,omitempty"`
 }

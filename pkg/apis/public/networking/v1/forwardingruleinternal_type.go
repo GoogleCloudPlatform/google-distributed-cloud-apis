@@ -32,6 +32,7 @@ import (
 //
 // +kubebuilder:printcolumn:name="BackendService",type="string",JSONPath=".spec.backendServiceRef.name"
 // +kubebuilder:printcolumn:name="CIDR",type="string",JSONPath=".status.cidr"
+// +kubebuilder:printcolumn:name="IPv6CIDR",type="string",JSONPath=".status.ipv6Cidr"
 // +kubebuilder:printcolumn:name="Ready",type="string",JSONPath=".status.conditions[?(@.type==\"Ready\")].status"
 // +gdcloud:manifest:relevant=true,oc=unet,component=compute,entities="forwarding-rules"
 // +gdcloud:manifest:verbs=create;delete;describe;list;update
@@ -71,13 +72,14 @@ type ForwardingRuleInternalStatus struct {
 //
 // +kubebuilder:validation:XValidation:rule="has(oldSelf.cidrRef) == has(self.cidrRef)", message="CIDRRef is immutable"
 // +kubebuilder:validation:XValidation:rule="!has(oldSelf.backendServiceRef) || has(self.backendServiceRef)", message="BackendServiceRef is required once set"
+// +kubebuilder:validation:XValidation:rule="(!has(oldSelf.stackType) ? 'IPV4' : oldSelf.stackType) == self.stackType", message="stackType is immutable"
 type ForwardingRuleSpecCommon struct {
 
 	// A reference to object holding the CIDR to use for this forwarding rule.
 	// It has to reference object in the same namespace as this forwarding rule.
-	// If not specified, an IPv4 /32 CIDR will be auto-reserved from the
-	// global or zonal IP pool. This field is optional.
-	// This field is immutable.
+	// If not specified, an IPv4 /32 CIDR (and an IPv6 /128 CIDR when stackType
+	// is IPV4_IPV6) will be auto-reserved from the global or zonal IP pool.
+	// This field is optional. This field is immutable.
 	//
 	// +optional
 	CIDRRef *CIDRRef `json:"cidrRef,omitempty"`
@@ -101,7 +103,27 @@ type ForwardingRuleSpecCommon struct {
 	//
 	// +optional
 	BackendServiceRef *BackendServiceRef `json:"backendServiceRef,omitempty"`
+
+	// StackType specifies the IP version for the forwarding rule (IPV4 or IPV4_IPV6). Default is IPV4.
+	// This field is optional. This field is immutable.
+	//
+	// +optional
+	// +kubebuilder:validation:Optional
+	// +kubebuilder:default:=IPV4
+	StackType StackType `json:"stackType,omitempty"`
 }
+
+// StackType defines the supported IP versions for a ForwardingRule.
+// +kubebuilder:validation:Enum=IPV4;IPV4_IPV6
+type StackType string
+
+const (
+	// StackTypeIPv4 provisions single-stack IPv4 (default).
+	StackTypeIPv4 StackType = "IPV4"
+
+	// StackTypeIPv4IPv6 provisions dual-stack IPv4 + IPv6.
+	StackTypeIPv4IPv6 StackType = "IPV4_IPV6"
+)
 
 // Holds information about the CIDR.
 type CIDRRef struct {
@@ -152,10 +174,16 @@ type BackendServiceRef struct {
 
 // Represents common status of ForwardingRule
 type ForwardingRuleStatusCommon struct {
-	// The resulting cidr value used for this forwarding rule.
+	// The resulting IPv4 cidr value used for this forwarding rule (e.g., "10.0.0.1/32").
 	//
 	// +optional
 	CIDR string `json:"cidr,omitempty"`
+
+	// The resulting IPv6 cidr value used for this forwarding rule when stackType
+	// is IPV4_IPV6 (e.g., "2001:db8::1/128").
+	//
+	// +optional
+	IPv6CIDR string `json:"ipv6Cidr,omitempty"`
 
 	// A list of conditions describing the current state of the forwarding rule.
 	// Known condition types are:
@@ -210,6 +238,20 @@ const (
 	ProjectClustersError ForwardingRuleReadyConditionReason = "ProjectClustersError"
 	// ServiceError indicates we weren't able to create our service
 	ServiceError ForwardingRuleReadyConditionReason = "ServiceError"
+	// UnsupportedStackType indicates that the requested stackType is not supported in this environment or feature gate is disabled.
+	UnsupportedStackType ForwardingRuleReadyConditionReason = "UnsupportedStackType"
+	// ClusterNotDualStack indicates that a target cluster does not support dual-stack networking.
+	ClusterNotDualStack ForwardingRuleReadyConditionReason = "ClusterNotDualStack"
+	// InvalidDualStackSubnet indicates that a referenced static subnet does not contain an IPv6 allocation required for dual-stack mode.
+	InvalidDualStackSubnet ForwardingRuleReadyConditionReason = "InvalidDualStackSubnet"
+	// CIDRNotReady indicates that subnet CIDR allocation is still pending.
+	CIDRNotReady ForwardingRuleReadyConditionReason = "CIDRNotReady"
+
+	// Deprecated aliases for backward compatibility
+	IPv6FeatureDisabled            ForwardingRuleReadyConditionReason = UnsupportedStackType
+	IPVersionUnsupported           ForwardingRuleReadyConditionReason = UnsupportedStackType
+	UnsupportedClusterForDualStack ForwardingRuleReadyConditionReason = ClusterNotDualStack
+	SubnetAllocationFailed         ForwardingRuleReadyConditionReason = InvalidDualStackSubnet
 )
 
 func init() {

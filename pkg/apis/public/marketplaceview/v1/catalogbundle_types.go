@@ -24,6 +24,7 @@ import (
 // +kubebuilder:storageversion
 // +k8s:openapi-gen=true
 // +genclient
+// +gdcloud:manifest:relevant=false,oc=mkt
 // CatalogBundle represents a read-only view of Service Catalogs, Descriptions, and Versions available in a project.
 type CatalogBundle struct {
 	metav1.TypeMeta   `json:",inline"`

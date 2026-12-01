@@ -121,15 +121,12 @@ type PrimaryStatus struct {
 	// LastFailedParameterUpdate is used to avoid getting into the failed
 	// parameter update loop.
 	//
-	// nullon(samwise-fleet)
 	LastFailedParameterUpdate map[string]string `json:"lastFailedParameterUpdate,omitempty"`
 
 	// ActiveImages stores the stable images used by the active containers.
-	// nullon(samwise-fleet)
 	ActiveImages map[string]string `json:"ActiveImages,omitempty"`
 
 	// LastFailedImages stores the images which failed the last patching workflow.
-	// nullon(samwise-fleet)
 	LastFailedImages map[string]string `json:"LastFailedImages,omitempty"`
 
 	// AllocatedResources represents the current configuration of memory/CPU/disks
@@ -140,7 +137,6 @@ type PrimaryStatus struct {
 	// This value should match the value of `spec.databaseVersion` after the primary instance is
 	// provisioned or the upgrade or downgrade has concluded successfully.
 	//
-	// nullon(dbs-fleet)
 	CurrentDatabaseVersion string `json:"currentDatabaseVersion,omitempty"`
 
 	// CurrentControlPlaneAgentsVersion is the control plane agents version that the primary
@@ -149,7 +145,6 @@ type PrimaryStatus struct {
 	// This value should match the value of `spec.controlPlaneAgentsVersion` after the primary
 	// instance is provisioned or the upgrade or downgrade has concluded successfully.
 	//
-	// nullon(dbs-fleet)
 	CurrentControlPlaneAgentsVersion string `json:"currentControlPlaneAgentsVersion,omitempty"`
 
 	// CurrentDatabaseImage is the customized database image that the primary instance is using.
@@ -157,12 +152,10 @@ type PrimaryStatus struct {
 	// This value should match the value of `spec.databaseImage` after the primary instance is
 	// provisioned or the upgrade or downgrade has concluded successfully.
 	//
-	// nullon(dbs-fleet)
 	// +optional
 	CurrentDatabaseImage string `json:"currentDatabaseImage,omitempty"`
 
 	// WalArchiveSetting represents the current wal archive settings.
-	// nullon(dbs-fleet)
 	// +optional
 	WalArchiveSetting *cecoreapi.WalArchiveStatus `json:"walArchiveSetting,omitempty"`
 }
@@ -180,7 +173,6 @@ type DBClusterStatus struct {
 
 	// UpgradeScheduledAt is a timestamp that indicates when the next upgrade is
 	// scheduled to start. If it is nil, it means there is no upcoming upgrade scheduled.
-	// nullon(samwise-fleet)
 	// +optional
 	UpgradeScheduledAt *metav1.Time `json:"upgradeScheduledAt,omitempty"`
 
@@ -210,17 +202,14 @@ type DBClusterStatus struct {
 	LatestFailoverStatus *FailoverStatus `json:"latestFailoverStatus,omitempty"`
 
 	// MigrationStatus represents the status of migration for the database cluster.
-	// nullon(samwise-fleet)
 	// +optional
 	MigrationStatus *MigrationStatus `json:"migrationStatus,omitempty"`
 
 	// AvailabilityZones represents the zone status for a multi-zone HA database cluster.
-	// nullon(samwise-fleet)
 	// +optional
 	AvailabilityZones *AvailabilityZones `json:"availabilityZones,omitempty"`
 
 	// PreviousAvailabilityZones represents the zone status for a multi-zone HA database cluster before a HA operation.
-	// nullon(samwise-fleet)
 	// +optional
 	PreviousAvailabilityZones *AvailabilityZones `json:"previousAvailabilityZones,omitempty"`
 }
@@ -252,7 +241,6 @@ const (
 type Availability struct {
 	// EnableHighAvailability sets this DBCluster to be a High Availability cluster.
 	// +kubebuilder:default=false
-	// nullon(samwise-fleet)
 	// +optional
 	EnableHighAvailability bool `json:"enableHighAvailability,omitempty"`
 
@@ -293,6 +281,20 @@ type Availability struct {
 	// +optional
 	AutoHealTriggerThreshold int `json:"autoHealTriggerThreshold"`
 
+	// MaxReplicationSetupAttempts is the maximum number of attempts
+	// or retries to establish replication between the standby and the primary before
+	// reenabling healthchecks on the standby.
+	// +kubebuilder:validation:Minimum=1
+	// +kubebuilder:default=10
+	// +optional
+	MaxReplicationSetupAttempts int `json:"maxReplicationSetupAttempts,omitempty"`
+
+	// ReplicationSetupBackoff specifies the backoff parameters for retrying failed
+	// replication setup attempts on standbys.
+	// If unset, sane defaults (1s initial delay, factor 2) will be used.
+	// +optional
+	ReplicationSetupBackoff *cecoreapi.ReplicationBackoffSpec `json:"replicationSetupBackoff,omitempty"`
+
 	// NumberOfStandbys is the number of standbys that should be created for this DBCluster.
 	// If set to any value greater than `0`, then HA is enabled on the cluster and the system will create the indicated number of standby instances. The maximum allowed standby instances is 5.
 	// To check the current status of HA on this DBCluster, look at the HAReady condition under the DBCluster status. If HAReady is `true`, then setup has been complete and ready.
@@ -303,14 +305,12 @@ type Availability struct {
 	// +kubebuilder:validation:Maximum=5
 	// +kubebuilder:validation:Minimum=0
 	// +kubebuilder:default=0
-	// nullon(dbs-fleet)
 	// +optional
 	NumberOfStandbys int `json:"numberOfStandbys,omitempty"`
 
 	// EnableStandbyAsReadReplica determine whether the standbys can accept user
 	// queries or not. If set to true, a new endpoint will be created to enable read-only access to the standby(s).
 	//
-	// nullon(dbs-fleet)
 	EnableStandbyAsReadReplica bool `json:"enableStandbyAsReadReplica"`
 
 	// ReplayReplicationSlotsOnStandbys if set to true will allow replication
@@ -326,11 +326,9 @@ type Availability struct {
 	//
 	// Note, modifying this field will cause all HA standbys to restart.
 	//
-	// nullon(dbs-fleet)
 	ReplayReplicationSlotsOnStandbys *bool `json:"replayReplicationSlotsOnStandbys,omitempty"`
 
 	// Type represents the availability type of this dbcluster.
-	// nullon(samwise-fleet)
 	// +kubebuilder:validation:Enum="";"dualzone"
 	// +optional
 	Type AvailabilityType `json:"type,omitempty"`
@@ -338,7 +336,6 @@ type Availability struct {
 	// AvailabilityZones specifies the zones for a multi-zone HA database cluster.
 	// If set, it will be used for initial deployment. The actual zones can vary
 	// after initial deployment, e.g., post failover or disaster recovery operations.
-	// nullon(samwise-fleet)
 	// +optional
 	AvailabilityZones *AvailabilityZones `json:"availabilityZones,omitempty"`
 }
@@ -366,25 +363,21 @@ type TLSStatus struct {
 
 	// ControlPlaneAgentsCertIssuer refers to the issuer that was used to sign
 	// certificates for control plane agent components.
-	// nullon(dbs-fleet,dbs-local)
 	ControlPlaneAgentsCertIssuer *cecoreapi.IssuerReference `json:"controlPlaneAgentsCertIssuer,omitempty"`
 
 	// DataPlaneCertRequest refers to the certificate request fields that were
 	// used to provision the data plane certificates, like for the database
 	// server.
-	// nullon(dbs-fleet,dbs-local)
 	DataPlaneCertRequest *cecoreapi.DataPlaneCertificateRequest `json:"dataPlaneCertRequest,omitempty"`
 
 	// ControlPlaneAgentsCertRequest refers to the certificate request fields that
 	// were used to provision certificates for control plane agent components.
-	// nullon(dbs-fleet,dbs-local)
 	ControlPlaneAgentsCertRequest *cecoreapi.CertificateRequest `json:"controlPlaneAgentsCertRequest,omitempty"`
 }
 
 //+kubebuilder:object:generate=true
 
 type DBClusterSpec struct {
-	// nullon(samwise-fleet)
 	PrimaryCluster string `json:"primaryCluster,omitempty"`
 
 	// IsDeleted indicates a request to delete the DBCluster. This field is
@@ -432,14 +425,12 @@ type DBClusterSpec struct {
 	//
 	// See the list of available versions in {https://docs.cloud.google.com/alloydb/omni/kubernetes/current/docs/choose-compatible-versions}.
 	//
-	// nullon(dbs-fleet)
 	DatabaseVersion string `json:"databaseVersion,omitempty"`
 
 	// databaseImageOSType is an optional field to explicitly select the base operating system
 	// of the AlloyDBOmni database container image (e.g., Debian or UBI9).
 	// +optional
 	// +kubebuilder:validation:Enum=Debian;UBI9
-	// nullon(dbs-fleet)
 	DatabaseImageOSType cecoreapi.ImageOSType `json:"databaseImageOSType,omitempty"`
 
 	// ControlPlaneAgentsVersion is the desired control plane agents version for the cluster for
@@ -454,9 +445,7 @@ type DBClusterSpec struct {
 	// specified `controlPlaneAgentsVersion`. The field `status.currentControlPlaneAgentsVersion`
 	// indicates the current version for control plane agents.
 	//
-	// TODO(b/320311538): replace link with the list of available versions.
 	//
-	// nullon(dbs-fleet)
 	ControlPlaneAgentsVersion string `json:"controlPlaneAgentsVersion,omitempty"`
 
 	// DatabaseImage is the URI of a customized database image within the container registry,
@@ -469,9 +458,7 @@ type DBClusterSpec struct {
 	//
 	// For more information about using a customized database image visit {link}.
 	//
-	// TODO(b/320311538): replace link with the guide for customizing database image.
 	//
-	// nullon(dbs-fleet)
 	// +optional
 	DatabaseImage string `json:"databaseImage,omitempty"`
 }

@@ -39,7 +39,7 @@ type CustomRoleReplica struct {
 type CustomRoleReplicaList struct {
 	metav1.TypeMeta `json:",inline"`
 	metav1.ListMeta `json:"metadata,omitempty"`
-	Items           []CustomRole `json:"items"`
+	Items           []CustomRoleReplica `json:"items"`
 }
 
 // Provides a status of zonal CustomRole replica

@@ -60,11 +60,15 @@ type HarborInstanceRestoreSpec struct {
 	// An optional description of the backup. This has no impact on functionality.
 	// +optional
 	Description string `json:"description,omitempty"`
+	// TargetHarborInstance is the name of the HarborInstance to restore into.
+	// When specified, the backup is cloned into this new HarborInstance.
+	// If omitted, defaults to the HarborInstance referenced in the Backup (in-place restore).
+	// +optional
+	TargetHarborInstance string `json:"targetHarborInstance,omitempty"`
 }
 
 // Defines the observed state of a restore.
 type HarborInstanceRestoreStatus struct {
-	// TODO(b/353364160): consider also adding standard conditions, and use Kubernetes Job as a reference: https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.25/#job-v1-batch
 	// The current state of the restore.
 	// +optional
 	State RestoreState `json:"state,omitempty"`

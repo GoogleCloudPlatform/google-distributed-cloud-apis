@@ -79,26 +79,31 @@ type ThalesLunaHSMConfig struct {
 	ClientName string `json:"clientName"`
 
 	// Credentials required to interact with the Luna HSM partitions.
-	// +kubebuilder:validation:Required
-	Credentials LunaCredentials `json:"credentials"`
+	// If this block is omitted, the controller will auto-generate secure, random
+	// credentials and store them in uniquely named Secrets in the CryptoBackend's
+	// namespace (e.g., "<metadata.name>-pso-secret").
+	// If this block is provided, all fields within it are mandatory.
+	// +optional
+	Credentials *LunaCredentials `json:"credentials,omitempty"`
 }
 
-// LunaCredentials holds references to the HSM passwords.
+// LunaCredentials holds references to the HSM passwords. The referenced Secrets
+// must exist in the same namespace as the CryptoBackend resource.
 type LunaCredentials struct {
 	// PSOPasswordRef is the reference to the secret holding the PSO (Partition Security Officer) password.
 	// The password must be stored in the Secret's data map under the key "password".
 	// +kubebuilder:validation:Required
-	PSOPasswordRef corev1.SecretReference `json:"psoPasswordRef"`
+	PSOPasswordRef corev1.LocalObjectReference `json:"psoPasswordRef"`
 
 	// COPasswordRef is the reference to the secret holding the CO (Crypto Officer) password.
 	// The password must be stored in the Secret's data map under the key "password".
 	// +kubebuilder:validation:Required
-	COPasswordRef corev1.SecretReference `json:"coPasswordRef"`
+	COPasswordRef corev1.LocalObjectReference `json:"coPasswordRef"`
 
 	// CloningDomainRef is the reference to the secret holding the Cloning Domain.
 	// The cloning domain must be stored in the Secret's data map under the key "domain".
 	// +kubebuilder:validation:Required
-	CloningDomainRef corev1.SecretReference `json:"cloningDomainRef"`
+	CloningDomainRef corev1.LocalObjectReference `json:"cloningDomainRef"`
 }
 
 // CryptoBackendStatus defines the observed state and discovered endpoints of the backend.

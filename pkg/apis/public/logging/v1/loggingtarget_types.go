@@ -16,7 +16,6 @@ package v1
 
 import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	logmonv1alpha1 "sigs.k8s.io/cluster-operators/logmon-operator/api/v1alpha1"
 )
 
 type LogAccessLevel string
@@ -42,9 +41,8 @@ type LoggingTargetSpec struct {
 	// +optional
 	LogAccessLevel LogAccessLevel `json:"logAccessLevel,omitempty"`
 	// The predefined parser for log entries.
-	// +kubebuilder:validation:Enum=klog_text;klog_json;klogr;gdch_json;json
 	// +optional
-	Parser logmonv1alpha1.OperationalLogParser `json:"parser,omitempty"`
+	Parser OperationalLogParser `json:"parser,omitempty"`
 	// A service name to apply as a label. For user workloads,
 	// you can consider this field for a workload name.
 	ServiceName string `json:"serviceName,omitempty"`
@@ -89,11 +87,18 @@ type LoggingTargetStatus struct {
 	ClusterStatuses []ClusterStatus `json:"clusterStatuses,omitempty"`
 }
 
+// ClusterStatus defines the observed status of the logging target in a specific cluster.
 type ClusterStatus struct {
-	ClusterName string      `json:"clusterName"`
-	Ready       bool        `json:"ready"`
-	Message     string      `json:"message,omitempty"`
-	LastUpdate  metav1.Time `json:"lastUpdate,omitempty"`
+	// The name of the cluster where the logging target is applied.
+	ClusterName string `json:"clusterName"`
+	// Specifies if the logging target has been successfully applied and is ready in the cluster.
+	Ready bool `json:"ready"`
+	// A human-readable message indicating details about the status of the logging target in the cluster.
+	Message string `json:"message,omitempty"`
+	// The timestamp when the cluster status was last updated.
+	LastUpdate metav1.Time `json:"lastUpdate,omitempty"`
+	// ObservedGeneration is the most recent metadata.generation of the LoggingTarget observed on this cluster.
+	ObservedGeneration int64 `json:"observedGeneration,omitempty"`
 }
 
 // +kubebuilder:object:root=true

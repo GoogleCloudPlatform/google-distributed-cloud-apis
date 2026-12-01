@@ -22,6 +22,7 @@ type ProjectServiceAccountKeyAlgorithm string
 
 const (
 	ES256 ProjectServiceAccountKeyAlgorithm = "ES256"
+	ES384 ProjectServiceAccountKeyAlgorithm = "ES384"
 )
 
 // Defines the desired state of the `ProjectServiceAccount` resource.
@@ -52,11 +53,14 @@ type ProjectServiceAccountStatus struct {
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
 // +kubebuilder:resource:shortName=psa
-// +gdcloud:manifest:relevant=true,oc=rm,component=resource-manager,entities="project-service-accounts"
-// +gdcloud:manifest:verbs=create;delete;describe;list;update
-// +gdcloud:manifest:rbac="create,delete,describe,list,update:project-iam-admin,organization-iam-admin"
-// +gdcloud:manifest:rbac="describe,list:project-iam-viewer"
+// +gdcloud:manifest:relevant=true,oc=iam,component=iam,entities="service-accounts"
+// +gdcloud:manifest:verbs=create;delete;list
+// +gdcloud:manifest:rbac="create,delete,list:project-iam-admin,organization-iam-admin"
+// +gdcloud:manifest:rbac="list:project-iam-viewer"
 // +gdcloud:manifest:skipcodegen=true
+// +kubebuilder:printcolumn:name="Ready",type="string",JSONPath=".status.conditions[?(@.type=='Ready')].status"
+// +kubebuilder:printcolumn:name="Reason",type="string",JSONPath=".status.conditions[?(@.type=='Ready')].reason"
+// +kubebuilder:printcolumn:name="Age",type="date",JSONPath=".metadata.creationTimestamp"
 // Defines a project resource that propagates the service account to all user
 // clusters the project spans across. The namespace of the
 // `ProjectServiceAccount` resource corresponds to the project.

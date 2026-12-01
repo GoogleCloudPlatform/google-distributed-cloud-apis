@@ -38,7 +38,6 @@ type SwitchoverSpec struct {
 	// NewPrimaryInstance is the standby instance to switch with the current primary.
 	// Deprecated: Please use NewPrimary field instead
 	// +optional
-	// nullon(dbs-fleet)
 	NewPrimaryInstance string `json:"newPrimaryInstance,omitempty"`
 	// NewPrimary is the standby instance to switch with the current primary.
 	NewPrimary string `json:"newPrimary,omitempty"`

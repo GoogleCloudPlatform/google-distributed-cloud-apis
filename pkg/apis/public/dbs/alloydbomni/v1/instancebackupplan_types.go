@@ -42,6 +42,7 @@ type InstanceBackupPlanStatus struct {
 // +kubebuilder:printcolumn:JSONPath=".status.phase",name="Phase",type="string"
 // +kubebuilder:printcolumn:JSONPath=".status.lastBackupTime",name="LastBackupTime",type="string"
 // +kubebuilder:printcolumn:JSONPath=".status.nextBackupTime",name="NextBackupTime",type="string"
+// +gdcloud:manifest:relevant=false,oc=dbs
 
 // InstanceBackupPlan is the Schema for the InstanceBackupPlan API
 type InstanceBackupPlan struct {

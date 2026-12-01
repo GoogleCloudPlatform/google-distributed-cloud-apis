@@ -20,6 +20,7 @@ import (
 
 // +kubebuilder:object:root=true
 // +kubebuilder:resource:shortName=pb
+// +gdcloud:manifest:relevant=false,oc=rm
 
 // +genclient
 // Represents a cluster resource that maintains the mapping relations between

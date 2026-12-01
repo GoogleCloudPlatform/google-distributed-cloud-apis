@@ -94,7 +94,6 @@ type HarborInstanceBackupSpec struct {
 // +kubebuilder:validation:Enum=Unspecified;Creating;InProgress;Succeeded;Failed;Deleting;DeleteFailed
 type BackupState string
 
-// TODO(b/200285235): Should this be merged with BackupJob Phase?
 const (
 	BackupStateUnspecified   BackupState = "Unspecified"
 	BackupStateCreating      BackupState = "Creating"
@@ -107,7 +106,6 @@ const (
 
 // Defines the observed state of a backup.
 type HarborInstanceBackupStatus struct {
-	// TODO(b/353364160): consider also adding standard conditions, and use Kubernetes Job as a reference: https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.25/#job-v1-batch
 	// The current state of the backup.
 	// +optional
 	State BackupState `json:"state,omitempty"`

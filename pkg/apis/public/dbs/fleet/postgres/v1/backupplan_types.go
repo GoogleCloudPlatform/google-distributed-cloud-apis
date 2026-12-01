@@ -43,6 +43,9 @@ type BackupPlanStatus struct {
 //+kubebuilder:printcolumn:JSONPath=`.status.phase`,name="Phase",type="string"
 //+kubebuilder:printcolumn:JSONPath=".status.lastBackupTime",name="LastBackupTime",type="string"
 //+kubebuilder:printcolumn:JSONPath=".status.nextBackupTime",name="NextBackupTime",type="string"
+// +gdcloud:manifest:relevant=true,oc=dbs,component=database,entities="clusters",skipcodegen=true
+// +gdcloud:manifest:verbs=create;update
+// +gdcloud:manifest:rbac="create,update:organization-db-admin"
 
 // BackupPlan is the Schema for the backupplans API
 type BackupPlan struct {

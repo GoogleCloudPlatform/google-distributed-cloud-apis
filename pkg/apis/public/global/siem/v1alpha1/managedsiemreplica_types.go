@@ -25,6 +25,7 @@ import (
 // +kubebuilder:object:root=true
 // +kubebuilder:storageversion
 // +kubebuilder:subresource:status
+// +gdcloud:manifest:relevant=false,oc=siem
 
 // Represents a organization scoped managed SIEM instance replica.
 // +genclient
@@ -55,13 +56,16 @@ type ManagedSIEMSpec struct {
 // Provides the status of a organization scoped managed SIEM replica instance.
 type ManagedSIEMReplicaStatus struct {
 	// The observations of this project's overall state.
-	Conditions []metav1.Condition `json:"conditions"`
+	// +optional
+	Conditions []metav1.Condition `json:"conditions,omitempty"`
 	// A list of current errors and the timestamp this field gets updated.
 	ErrorStatus *corev1alpha1.ErrorStatus `json:"errorStatus,omitempty"`
 	// The version of Elastic in this replica. Used to configure cross-cluster search.
 	Version string `json:"version,omitempty"`
 	// The ingest fqdn of this replica. Used to configure cross-cluster search.
 	IngestFqdn string `json:"ingestFqdn,omitempty"`
+	// The ingress IP of this replica in the local zone.
+	IngressIP string `json:"ingressIP,omitempty"`
 }
 
 func init() {

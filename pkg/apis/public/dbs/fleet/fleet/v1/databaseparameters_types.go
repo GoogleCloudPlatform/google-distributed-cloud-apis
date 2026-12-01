@@ -12,10 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-/*
-Copyright 2022.
-*/
-
 package v1
 
 import (
@@ -25,6 +21,10 @@ import (
 
 // +kubebuilder:object:root=true
 // +kubebuilder:resource:scope=Cluster
+// +gdcloud:manifest:relevant=true,oc=dbs,component=database,entities="flags",skipcodegen=true
+// +gdcloud:manifest:verbs=list
+// +gdcloud:manifest:rbac="list:organization-db-admin"
+// +gdcloud:manifest:rbac="list:organization-db-viewer"
 
 // DatabaseParameters stores database parameters which are allowed to be modified by the users
 type DatabaseParameters struct {

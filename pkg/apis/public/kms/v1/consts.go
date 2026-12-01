@@ -28,6 +28,8 @@ const (
 
 	// MZAnnotation is the annotation that indicates the resource should only be reconciled by global reconcilers.
 	MZAnnotation = "kms.gdc.goog/mz"
+	// MZAnnotationTrue is the value of MZAnnotation on resources managed by global reconcilers.
+	MZAnnotationTrue = "true"
 	// MZGlobalNamespaceAnnotation is the annotation that indicates the related global namespace.
 	MZGlobalNamespaceAnnotation = "kms.gdc.goog/mz-global-namespace"
 
@@ -134,6 +136,9 @@ const (
 	PassthroughKeyCreationFailedReason = "PassthroughKeyCreationFailed"
 	// Passthrough key creation succeeded on the HSM.
 	PassthroughKeyCreatedReason = "PassthroughKeyCreated"
+	// Passthrough key adoption was rejected because the spec (e.g. spec.existingKeyID
+	// or spec.algorithm) is not valid for or compatible with the key on the HSM.
+	PassthroughKeyRejectedReason = "PassthroughKeyRejected"
 	// ROtation job failed and retried for over the retryLimitTime.
 	RotationJobExceededRetryLimitTimeReason = "JobExceededRetryLimitTime"
 
@@ -158,4 +163,30 @@ const (
 
 	KeyExportCompleted      = "KeyExportCompleted"
 	KeyExportReconcileError = "ReconcileKeyToExportError"
+
+	// CryptoBackend Condition Types and Reasons.
+	CryptoBackendConditionReady                          = "Ready"
+	CryptoBackendWaitingForPartitionConfigReason         = "WaitingForPartitionConfig"
+	CryptoBackendSecretBundleFailedReason                = "SecretBundleFailed"
+	CryptoBackendProvisioningServiceReason               = "ProvisioningService"
+	CryptoBackendDeploymentWorkloadReconcileFailedReason = "DeploymentWorkloadReconcileFailed"
+	ErrNameLengthExceeded                                = "ErrNameLengthExceeded"
+	CryptoBackendDisabledReason                          = "CryptoBackendDisabled"
+
+	// CryptoBackendConditionPartitionsInitialized reports whether the partition-init Jobs
+	// initialized the partitions of all the CryptoBackend's OrgHSMs.
+	CryptoBackendConditionPartitionsInitialized = "PartitionsInitialized"
+	CryptoBackendInitializingPartitionsReason   = "InitializingPartitions"
+	CryptoBackendPartitionInitFailedReason      = "PartitionInitFailed"
+	CryptoBackendPartitionsInitializedReason    = "PartitionsInitialized"
+
+	// CryptoBackendConditionHAGroupCreated reports whether the ha-group-setup Job created the HA
+	// group and generated its Chrystoki.conf.
+	CryptoBackendConditionHAGroupCreated  = "HAGroupCreated"
+	CryptoBackendHAGroupSetupFailedReason = "HAGroupSetupFailed"
+	CryptoBackendHAGroupAvailableReason   = "HAGroupAvailable"
+
+	// CryptoBackendDeleteFailedJobsAnnotation is the annotation to request deletion of a
+	// CryptoBackend's failed setup Jobs.
+	CryptoBackendDeleteFailedJobsAnnotation = "kms.gdc.goog/delete-failed-jobs"
 )

@@ -32,6 +32,11 @@ import (
 // Represents policies to be applied to one or more load balancers.
 //
 // +kubebuilder:printcolumn:name="SessionAffinity",type="string",JSONPath=".spec.sessionAffinity"
+// +gdcloud:manifest:relevant=true,oc=unet,component=compute,entities="backend-service-policies"
+// +gdcloud:manifest:verbs=create;delete;describe;list
+// +gdcloud:manifest:rbac="create,delete,describe,list,update:external-load-balancer-admin;internal-load-balancer-admin;load-balancer-developer;load-balancer-admin"
+// +gdcloud:manifest:rbac="describe,list:external-load-balancer-viewer;internal-load-balancer-viewer"
+// +gdcloud:manifest:skipcodegen=true
 type BackendServicePolicy struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`

@@ -29,6 +29,7 @@ import (
 // +kubebuilder:printcolumn:name="Ready",JSONPath=".status.conditions[?(@.type=='Ready')].status",type=string
 // +kubebuilder:resource:scope=Cluster
 // +kubebuilder:storageversion
+// +gdcloud:manifest:relevant=false,oc=obj
 // Defines the schema for the BucketLocationConfig API.
 // +genclient
 // +genclient:nonNamespaced
@@ -52,6 +53,10 @@ type BucketLocationConfigStatus struct {
 	// +listType=map
 	// +listMapKey=name
 	Clusters []BucketLocationClusterStatus `json:"clusters,omitempty"`
+
+	// The resolved physical GDC zones backing the regional location.
+	// +optional
+	ResolvedZones []string `json:"resolvedZones,omitempty"`
 }
 
 // Provides the status of a BucketLocation rolling out to a particular cluster.
@@ -75,6 +80,19 @@ type BucketLocationConfigList struct {
 	metav1.TypeMeta `json:",inline"`
 	metav1.ListMeta `json:"metadata,omitempty"`
 	Items           []BucketLocationConfig `json:"items"`
+}
+
+func (blc *BucketLocationConfig) ZoneNames() []string {
+	if blc == nil {
+		return []string{}
+	}
+	if blc.Spec.LocationType == RegionalLocationType {
+		if len(blc.Status.ResolvedZones) > 0 {
+			return blc.Status.ResolvedZones
+		}
+		return zoneNamesFromLabels(blc.GetLabels())
+	}
+	return blc.Spec.ZoneNames()
 }
 
 func init() {

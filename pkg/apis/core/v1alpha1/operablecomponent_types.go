@@ -17,7 +17,6 @@ package v1alpha1
 // OperableComponent represents the name of the operable component.
 type OperableComponent string
 
-// Operable components are defined in go/gdch-operable-components.
 const (
 	// OperableComponentAR represents the operable component artifact repository.
 	OperableComponentAR OperableComponent = "AR"

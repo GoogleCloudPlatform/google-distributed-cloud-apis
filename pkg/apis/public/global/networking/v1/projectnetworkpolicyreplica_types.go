@@ -25,6 +25,11 @@ import (
 // +kubebuilder:storageversion
 // +kubebuilder:subresource:status
 // +kubebuilder:resource:shortName=pnpreplica
+// +gdcloud:manifest:relevant=false,oc=unet,component=networking,entities="project-network-policies"
+// +gdcloud:manifest:verbs=create;delete;describe;list;update
+// +gdcloud:manifest:rbac="create,delete,describe,list,update:project-networkpolicy-admin"
+// +gdcloud:manifest:rbac="describe,list:project-networkpolicy-viewer"
+// +gdcloud:manifest:skipcodegen=true
 // `ProjectNetworkPolicyReplica` represents `ProjectNetworkPolicy` resources that are synced to a particular zonal API server.
 type ProjectNetworkPolicyReplica struct {
 	metav1.TypeMeta   `json:",inline"`

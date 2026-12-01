@@ -100,6 +100,7 @@ type BillingAccountList struct {
 // +kubebuilder:subresource:status
 
 // +genclient
+// +gdcloud:manifest:relevant=false,oc=bil
 // Represents the link between a Billing Account and
 // a Project or the Organization.
 // Limited access: This field might not be available as it may not be

@@ -23,6 +23,7 @@ import (
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
+// +gdcloud:manifest:relevant=false,oc=iam
 
 // ZonalRoleBinding references a zonal Role and adds who information via Subject.
 // +genclient

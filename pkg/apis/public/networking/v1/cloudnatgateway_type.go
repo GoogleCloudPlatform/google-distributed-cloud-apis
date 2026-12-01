@@ -29,7 +29,11 @@ import (
 // +kubebuilder:resource:path=cloudnatgateways,singular=cloudnatgateway,shortName=cng
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
 // +kubebuilder:printcolumn:name="Ready",type="string",JSONPath=".status.conditions[?(@.type==\"Ready\")].status"
-// +gdcloud:manifest:relevant=false,oc=unet
+// +gdcloud:manifest:relevant=true,oc=unet,component=compute,entities="nats"
+// +gdcloud:manifest:verbs=create;delete;describe;list;update
+// +gdcloud:manifest:rbac="create,delete,describe,list,update:cloud-nat-manager;cloud-nat-developer"
+// +gdcloud:manifest:rbac="describe,list:cloud-nat-viewer"
+// +gdcloud:manifest:skipcodegen=true
 type CloudNATGateway struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`

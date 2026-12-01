@@ -139,7 +139,6 @@ func getRestoreBackupRepositoryName(ctx context.Context, obj client.Object, c cl
 		return br.Name, true
 	}
 
-	// TODO(b/223866400): Enhance this logic so that we tag a certain RW repo as "primary" and always select that.
 	brList := &BackupRepositoryList{}
 	if err := c.List(ctx, brList); err != nil {
 		logger.Error(err, "Could not fetch backup repository list.")

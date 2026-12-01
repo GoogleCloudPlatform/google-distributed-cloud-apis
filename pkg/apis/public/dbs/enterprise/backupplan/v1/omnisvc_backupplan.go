@@ -20,8 +20,6 @@ import occoreapi "github.com/googlecloudplatform/google-distributed-cloud-apis/p
 
 // OmniSvcBackupPlanSpec defines the desired state of BackupPlan that are specific to OmniSvc based product.
 type OmniSvcBackupPlanSpec struct {
-	// TODO(b/481815226): This fields is removed from the Samwise API doc after the refactor. Invetigate the
-	// root cause and add it back.
 
 	// Defines the schedules for different types of backups.
 	// Full, Differential and Incremental backup types are supported:

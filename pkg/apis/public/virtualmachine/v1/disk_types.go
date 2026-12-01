@@ -27,33 +27,133 @@ import (
 )
 
 const (
+
+	// Ready Condition
 	// Indicates whether a `VirtualMachineDisk` is provisioned
 	// and ready for consumption.
-	ConditionTypeVirtualMachineDiskReady = "Ready"
+	ConditionTypeVirtualMachineDiskReady           = "Ready"
+	ConditionReasonDiskImageInvalid                = "InvalidImage"
+	ConditionReasonDiskImageMetadataError          = "ImageMetadataError"
+	ConditionReasonDiskImageCredentialsError       = "ImageCredentialsError"
+	ConditionReasonDiskProvisionError              = "DiskProvisionError"
+	ConditionReasonCacheNotReady                   = "CacheNotReady"
+	ConditionReasonCacheProvisioningPending        = "CacheProvisioningPending"
+	ConditionReasonVMMOrgLevelImageSharingDisabled = "VMMOrgLevelImageSharingDisabled"
+	ConditionReasonDiskCacheProvisioned            = "CacheProvisioned"
+	ConditionReasonDiskProvisioned                 = "DiskProvisioned"
+	ConditionReasonDiskStoragePending              = "StorageBackendPending"
+	ConditionReasonDiskStorageReady                = "StorageBackendReady"
+	ConditionReasonDiskStorageNotReady             = "StorageBackendNotReady"
+	ConditionReasonDiskInvalidStorageClass         = "InvalidStorageClass"
+	// ConditionReasonDiskSourceObjectNotFound means the object storage source object of the disk does not exist.
+	ConditionReasonDiskSourceObjectNotFound = "SourceObjectNotFound"
 
+	// Applies to operations that exceed their expected duration. They are reported with
+	// metav1.ConditionUnknown because the operation has not definitively failed; it is still being
+	// retried and may yet succeed. The threshold that was exceeded is included in the condition message.
+	//
+	// Each reason is reported on the condition that tracks the in-flight operation, so that a disk
+	// which is already provisioned and in use keeps ConditionTypeVirtualMachineDiskReady=True:
+	//   - ConditionReasonDiskCreationUnusuallyDelayed  -> ConditionTypeVirtualMachineDiskReady
+	//     (the expected duration depends on the provisioning path, e.g. CDI import vs. clone)
+	//   - ConditionReasonDiskExpansionUnusuallyDelayed -> ConditionTypeVMDiskStorageResized
+	//   - ConditionReasonDiskDeletionUnusuallyDelayed  -> ConditionTypeVMDiskCleanupComplete
+	ConditionReasonDiskCreationUnusuallyDelayed  = "CreationUnusuallyDelayed"
+	ConditionReasonDiskExpansionUnusuallyDelayed = "ExpansionUnusuallyDelayed"
+	ConditionReasonDiskDeletionUnusuallyDelayed  = "DeletionUnusuallyDelayed"
+
+	// ExpansionInProgress Condition (Deprecated)
 	// Indicates whether a `VirtualMachineDisk` is being expanded.
 	// Once disk expansion has completed, the condition will be removed.
+	// Deprecated: Use ConditionTypeVMDiskStorageResized and ConditionTypeVMDiskFilesystemExpanded instead.
 	ConditionTypeVirtualMachineDiskExpansionInProgress = "ExpansionInProgress"
+	ConditionReasonDiskProvisioningPending             = "DiskProvisioningPending"
+	ConditionReasonPendingVMStopped                    = "PendingVMStopped"
+	ConditionReasonExpandingDisk                       = "ExpandingDisk"
 
-	// Indicates that a disk is currently provisioning.
-	ConditionReasonDiskProvisioningPending = "DiskProvisioningPending"
-
-	// Applies to the ExpansionInProgress condition to indicate that the expansion is pending until the VM is in Stopped state.
-	ConditionReasonPendingVMStopped = "PendingVMStopped"
-
-	// Applies to the ExpansionInProgress condition to indicate that the disk is being expanded.
-	ConditionReasonExpandingDisk = "ExpandingDisk"
-
+	// ReplicationReady Condition (Deprecated)
 	// Indicates whether replication from / to a VirtualMachineDisk is ready.
-	ConditionTypeVirtualMachineDiskReplicationReady = "Ready"
-
-	// Indicates that the volume replication relationship associated with the
-	// VirtualMachineDisk is pending.
+	// Deprecated: Use ConditionTypeVMDiskReplicationReady instead.
+	ConditionTypeVirtualMachineDiskReplicationReady                 = "Ready"
 	ConditionReasonVirtualMachineDiskReplicationRelationshipPending = "ReplicationRelationshipPending"
+	ConditionReasonVirtualMachineDiskReplicationRelationshipReady   = "ReplicationRelationshipReady"
 
-	// Indicates that the volume replication relationship associated with the
-	// VirtualMachineDisk is ready.
-	ConditionReasonVirtualMachineDiskReplicationRelationshipReady = "ReplicationRelationshipReady"
+	// ImageMetadataCopied Condition
+	// Indicates whether source image validation and metadata extraction succeeded.
+	ConditionTypeVMDiskImageMetadataCopied = "ImageMetadataCopied"
+	ReasonImageMetadataCopySucceeded       = "ImageMetadataCopySucceeded"
+	ReasonSourceImageNotFound              = "SourceImageNotFound"
+	ReasonImageMetadataExtractionFailed    = "ImageMetadataExtractionFailed"
+
+	// CredentialsReady Condition
+	// Indicates whether image download credentials configuration succeeded.
+	ConditionTypeVMDiskCredentialsReady = "CredentialsReady"
+	ReasonCredentialsSetupSucceeded     = "CredentialsSetupSucceeded"
+	ReasonCredentialsSetupFailed        = "CredentialsSetupFailed"
+	ReasonCredentialsSetupPending       = "CredentialsSetupPending"
+
+	// ImageCacheReady Condition
+	// Indicates whether system image fast-cloning cache is ready.
+	ConditionTypeVMDiskImageCacheReady  = "ImageCacheReady"
+	ReasonImageCacheAvailable           = "ImageCacheAvailable"
+	ReasonImageCacheNotFound            = "ImageCacheNotFound"
+	ReasonImageSharingDisabled          = "ImageSharingDisabled"
+	ReasonImageCacheProvisioningPending = "ImageCacheProvisioningPending"
+
+	// StorageProvisioned Condition
+	// Indicates whether underlying storage (PVC/DV) provisioning succeeded.
+	ConditionTypeVMDiskStorageProvisioned   = "StorageProvisioned"
+	ReasonStorageProvisionSucceeded         = "StorageProvisionSucceeded"
+	ReasonLUKSSecretPending                 = "LUKSSecretPending"
+	ReasonQoSRevertInProgress               = "QoSRevertInProgress"
+	ReasonInternalSetupFailed               = "InternalSetupFailed"
+	ReasonStorageProvisionInProgress        = "StorageProvisionInProgress"
+	ReasonClonedPVCProvisioningPending      = "ClonedPVCProvisioningPending"
+	ReasonStorageClassInvalid               = "StorageClassInvalid"
+	ReasonDiskProvisioningFailed            = "DiskProvisioningFailed"
+	ReasonStorageBackendProvisioningPending = "StorageBackendProvisioningPending"
+	ReasonDiskProvisioningPending           = "DiskProvisioningPending"
+
+	// StorageResized Condition
+	// Indicates whether K8s PVC expansion succeeded.
+	ConditionTypeVMDiskStorageResized = "StorageResized"
+	ReasonStorageResizeSucceeded      = "StorageResizeSucceeded"
+	ReasonStorageResizeFailed         = "StorageResizeFailed"
+	ReasonStorageResizePending        = "StorageResizePending"
+	ReasonStorageResizeInProgress     = "StorageResizeInProgress"
+
+	// FilesystemExpanded Condition
+	// Indicates whether guest-level partition expansion succeeded.
+	ConditionTypeVMDiskFilesystemExpanded = "FilesystemExpanded"
+	ReasonFilesystemExpandSucceeded       = "FilesystemExpandSucceeded"
+	ReasonFilesystemExpandFailed          = "FilesystemExpandFailed"
+	ReasonGuestAgentUnavailable           = "GuestAgentUnavailable"
+	ReasonFilesystemExpandInProgress      = "FilesystemExpandInProgress"
+
+	// DiskHealthy Condition
+	// Indicates whether underlying hardware/physical volume health is good.
+	ConditionTypeVMDiskDiskHealthy = "DiskHealthy"
+	ReasonDiskHealthy              = "DiskHealthy"
+	ReasonDiskDegraded             = "DiskDegraded"
+	ReasonHealthStateUnknown       = "HealthStateUnknown"
+
+	// ReplicationReady Condition
+	// Indicates whether disaster recovery replication between the primary and secondary disks is established and actively syncing data.
+	ConditionTypeVMDiskReplicationReady = "ReplicationReady"
+	ReasonReplicationFailed             = "ReplicationFailed"
+	ReasonVolumeFetchFailed             = "VolumeFetchFailed"
+	ReasonReplicationPending            = "ReplicationPending"
+	ReasonReplicationNotInitiated       = "ReplicationNotInitiated"
+	ReasonReplicationStopped            = "ReplicationStopped"
+	ReasonReplicationStarted            = "ReplicationStarted"
+
+	// CleanupComplete Condition
+	// Indicates whether dependent PVC/DV deletion during cleanup completed.
+	ConditionTypeVMDiskCleanupComplete        = "CleanupComplete"
+	ReasonDestinationDiskCleanupFailed        = "DestinationDiskCleanupFailed"
+	ReasonDataVolumeDeletionFailed            = "DataVolumeDeletionFailed"
+	ReasonPersistentVolumeClaimDeletionFailed = "PersistentVolumeClaimDeletionFailed"
+	ReasonCleanupPending                      = "CleanupPending"
 )
 
 // Defines the phase of the VirtualMachineDisk.
@@ -196,9 +296,63 @@ type VirtualMachineDiskStatus struct {
 	// The time taken to provision the `VirtualMachineDisk` and to reach a `Ready` state.
 	// For example, this is the time spent downloading an image, and so on.
 	ProvisionTime *metav1.Duration `json:"provisionTime,omitempty"`
+	// Last transition time of each transition.
+	// +optional
+	// +listType=map
+	// +listMapKey=transition
+	TransitionTime []VirtualMachineDiskTransitionTime `json:"transitionTime,omitempty"`
+
 	// A list of any errors that occurred during the reconciliation of this resource.
 	// +optional
+	// Deprecated: Errors is deprecated. Please use ErrorStatus instead.
 	Errors []VMMError `json:"errors,omitempty"`
+	// ErrorStatus contains any errors that occurred during the reconciliation of this resource.
+	// +optional
+	ErrorStatus *corev1alpha1.ErrorStatus `json:"errorStatus,omitempty"`
+}
+
+// VirtualMachineDiskTransitionKey represents a transition key for VirtualMachineDisk,
+// which is typically formatted as conditionType/conditionReason or phase.
+type VirtualMachineDiskTransitionKey string
+
+// VirtualMachineDiskConditionTransitionKey returns a transition key formatted as conditionType/conditionReason.
+func VirtualMachineDiskConditionTransitionKey(conditionType, conditionReason string) VirtualMachineDiskTransitionKey {
+	return VirtualMachineDiskTransitionKey(fmt.Sprintf("%s/%s", conditionType, conditionReason))
+}
+
+// VirtualMachineDiskTransitionTime represents a transition time with a key for VirtualMachineDisk.
+type VirtualMachineDiskTransitionTime struct {
+	// Transition is the transition key.
+	// +kubebuilder:validation:Required
+	Transition VirtualMachineDiskTransitionKey `json:"transition"`
+
+	// Time is the last transition time.
+	// +kubebuilder:validation:Required
+	Time metav1.Time `json:"time"`
+}
+
+// GetTransitionTime returns the transition time for the specified key if present.
+func (s *VirtualMachineDiskStatus) GetTransitionTime(key VirtualMachineDiskTransitionKey) (metav1.Time, bool) {
+	for _, t := range s.TransitionTime {
+		if t.Transition == key {
+			return t.Time, true
+		}
+	}
+	return metav1.Time{}, false
+}
+
+// SetTransitionTime sets or updates the transition time for the specified key.
+func (s *VirtualMachineDiskStatus) SetTransitionTime(key VirtualMachineDiskTransitionKey, t metav1.Time) {
+	for i, tt := range s.TransitionTime {
+		if tt.Transition == key {
+			s.TransitionTime[i].Time = t
+			return
+		}
+	}
+	s.TransitionTime = append(s.TransitionTime, VirtualMachineDiskTransitionTime{
+		Transition: key,
+		Time:       t,
+	})
 }
 
 // Contains information about which `VirtualMachine` this `VirtualMachineDisk` is
@@ -244,14 +398,18 @@ type ReplicatedDiskInfo struct {
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
 // +kubebuilder:resource:shortName={gdisk,vmdisk,gdisks,vmdisks}
+// +kubebuilder:printcolumn:name="Size",type="string",JSONPath=".spec.size"
 // +kubebuilder:printcolumn:name="Age",type="date",JSONPath=".metadata.creationTimestamp"
 // +kubebuilder:printcolumn:name="Phase",type="string",JSONPath=".status.phase"
 // +kubebuilder:printcolumn:name="Progress",type="string",JSONPath=".status.progress"
 // Schema for the virtualmachinedisks API.
 // +genclient
 // +gdcloud:manifest:relevant=true,oc=vmm,component=compute,multigroup=true
-// +gdcloud:manifest:entities="disks",verbs=create;update,skipcodegen=true
-// +gdcloud:manifest:rbac="create,update:project-vm-admin"
+// +gdcloud:manifest:entities="disks",verbs=create;delete;describe;list;resize;start-async-replication;stop-async-replication,skipcodegen=true
+// +gdcloud:manifest:rbac="describe,list:project-vm-viewer"
+// +gdcloud:manifest:rbac="create,delete,describe,list,resize,start-async-replication,stop-async-replication:project-vm-admin"
+// +gdcloud:manifest:entities="disks",verbs=update
+// +gdcloud:manifest:rbac="update:project-vm-admin"
 type VirtualMachineDisk struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
@@ -384,3 +542,17 @@ func (spec *VirtualMachineDiskSpec) setSizeToOriginalSizeInJSON(jsonData []byte)
 
 	return json.Marshal(jsonMap)
 }
+
+const (
+	// Event Reasons
+
+	EventReasonCopyImageMetadataSuccessful             = "CopyImageMetadataSuccessful"
+	EventReasonFoundExistingPersistentVolumeClaim      = "FoundExistingPersistentVolumeClaim"
+	EventReasonDiskImportPreparationSuccessful         = "DiskImportPreparationSuccessful"
+	EventReasonPersistentVolumeClaimCreationSuccessful = "PersistentVolumeClaimCreationSuccessful"
+	EventReasonDataVolumeDeletionFailed                = "DataVolumeDeletionFailed"
+	EventReasonPersistentVolumeClaimDeletionFailed     = "PersistentVolumeClaimDeletionFailed"
+	EventReasonFoundExistingDataVolume                 = "FoundExistingDataVolume"
+	EventReasonSkippedDataVolumeCreation               = "SkippedDataVolumeCreation"
+	EventReasonDataVolumeCreationSuccessful            = "DataVolumeCreationSuccessful"
+)

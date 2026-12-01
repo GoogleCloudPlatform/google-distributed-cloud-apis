@@ -35,6 +35,11 @@ import (
 // +kubebuilder:printcolumn:name="TimeoutSec",type="integer",JSONPath=".spec.timeoutSec"
 // +kubebuilder:printcolumn:name="HealthyThreshold",type="integer",JSONPath=".spec.healthyThreshold"
 // +kubebuilder:printcolumn:name="UnhealthyThreshold",type="integer",JSONPath=".spec.unhealthyThreshold"
+// +gdcloud:manifest:relevant=true,oc=unet,component=compute,entities="health-checks"
+// +gdcloud:manifest:verbs=create;delete;describe;list;update
+// +gdcloud:manifest:rbac="create,delete,describe,list,update:external-load-balancer-admin;internal-load-balancer-admin;load-balancer-developer;load-balancer-admin"
+// +gdcloud:manifest:rbac="describe,list:external-load-balancer-viewer;internal-load-balancer-viewer"
+// +gdcloud:manifest:skipcodegen=true
 type HealthCheck struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`

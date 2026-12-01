@@ -21,10 +21,12 @@ import (
 )
 
 // Represents a template of a Virtual Machine Template.
+// +genclient
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
 // +kubebuilder:resource:shortName={vmtemplatereplica, vmtemplatereplicas}
 // +kubebuilder:printcolumn:name="Ready",type="string",JSONPath=".status.conditions[?(@.type==\"Ready\")].status"
+// +gdcloud:manifest:relevant=false,oc=vmm
 type VirtualMachineTemplateReplica struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`

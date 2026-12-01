@@ -12,9 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-/*
-Copyright 2021.
-*/
 package v1
 
 import (
@@ -60,12 +57,13 @@ type DBClusterStatus struct {
 	eedbcapi.DBClusterStatus `json:",inline"`
 }
 
-//+kubebuilder:object:root=true
-//+kubebuilder:subresource:status
+// +kubebuilder:object:root=true
+// +kubebuilder:subresource:status
 // +kubebuilder:storageversion
-//+kubebuilder:printcolumn:JSONPath=".status.primary.endpoint",name="PrimaryEndpoint",type="string"
-//+kubebuilder:printcolumn:JSONPath=`.status.primary.phase`,name="PrimaryPhase",type="string"
-//+kubebuilder:printcolumn:JSONPath=`.status.phase`,name="DBClusterPhase",type="string"
+// +kubebuilder:printcolumn:JSONPath=".status.primary.endpoint",name="PrimaryEndpoint",type="string"
+// +kubebuilder:printcolumn:JSONPath=`.status.primary.phase`,name="PrimaryPhase",type="string"
+// +kubebuilder:printcolumn:JSONPath=`.status.phase`,name="DBClusterPhase",type="string"
+// +gdcloud:manifest:relevant=false,oc=dbs
 
 // DBCluster is the Schema for the dbclusters API
 type DBCluster struct {

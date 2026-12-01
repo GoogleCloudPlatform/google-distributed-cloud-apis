@@ -26,6 +26,7 @@ import (
 // +kubebuilder:printcolumn:name="DisplayName",type="string",JSONPath=".spec.displayName"
 
 // +genclient
+// +gdcloud:manifest:relevant=false,oc=bil
 // Represents a replicated BillingAccount that will be synced to a particular
 // zonal API server.
 type BillingAccountReplica struct {
@@ -52,6 +53,7 @@ type BillingAccountReplicaList struct {
 // +kubebuilder:subresource:status
 
 // +genclient
+// +gdcloud:manifest:relevant=false,oc=bil
 // Represents a replicated BillingAccountBinding that will be synced to a
 // particular zonal API server.
 type BillingAccountBindingReplica struct {

@@ -40,6 +40,8 @@ const (
 	// DelegateReadyStatusConditionAnnotation indicates that the aggregate status
 	// of the global CR should not be populated by the MUX controller.
 	DelegateReadyStatusConditionAnnotation = "global.private.gdc.goog/delegate-ready-status-condition"
+	// ManagedByMuxAnnotation specifies if the resource is managed and reconciled by the Global Mux.
+	ManagedByMuxAnnotation = "rollout.global.private.gdc.goog/managed-by-mux"
 )
 
 const (

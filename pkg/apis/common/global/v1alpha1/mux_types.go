@@ -19,7 +19,7 @@ import (
 )
 
 // NOTE: the getter names in the interfaces defined in this file do not conform
-// to go/go-style/decisions#getters, to avoid naming conflicts between getters
+// to https://google.github.io/styleguide/go/decisions#getters, to avoid naming conflicts between getters
 // and exported fields.
 
 // Lets you work with a global mux resource.

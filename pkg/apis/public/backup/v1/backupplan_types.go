@@ -12,34 +12,52 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-/*
-Copyright 2021.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-*/
-
 package v1
 
 import (
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-
 	corev1alpha1 "github.com/googlecloudplatform/google-distributed-cloud-apis/pkg/apis/core/v1alpha1"
+	corev1 "k8s.io/api/core/v1"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
-// TODO(b/200285234): This file is heavily patterned off of:
-//   cs//depot/google3/blaze-out/genfiles/google/cloud/gkebackup/v1alpha1/backup_plan.pb.go
-// Going forward, we should come up with a good process to keep these
-// relatively in sync.
+// Condition Types for BackupPlanStatus
+const (
+	// ConditionTypeReady indicates overall Control Plane operationality and repository reachability.
+	ConditionTypeReady = "Ready"
+
+	// ConditionTypeBackupCurrent indicates whether a fresh successful backup exists within the schedule interval.
+	ConditionTypeBackupCurrent = "BackupCurrent"
+
+	// ConditionTypeBackupScheduled indicates whether the schedule engine is actively executing jobs on time.
+	ConditionTypeBackupScheduled = "BackupScheduled"
+)
+
+// Condition Reasons for BackupPlan Status (AIP-2521/2522 Compliant CamelCase)
+const (
+	// Shared / Standard Reasons
+	ReasonCurrent    = "Current"
+	ReasonPlanFailed = "PlanFailed"
+	ReasonInProgress = "InProgress"
+	ReasonPending    = "Pending"
+
+	// Ready Condition Reasons
+	ReasonPlanPaused            = "PlanPaused"
+	ReasonPlanDeactivated       = "PlanDeactivated"
+	ReasonRepositoryUnreachable = "RepositoryUnreachable"
+	ReasonInvalidCronSchedule   = "InvalidCronSchedule"
+
+	// BackupCurrent Condition Reasons
+	ReasonBackupStale          = "BackupStale"
+	ReasonBackupOverdue        = "BackupOverdue"
+	ReasonInitialBackupPending = "InitialBackupPending"
+
+	// BackupScheduled Condition Reasons
+	ReasonAtRisk                 = "AtRisk"
+	ReasonRetryAttemptScheduled  = "RetryAttemptScheduled"
+	ReasonRetryAttemptsExhausted = "RetryAttemptsExhausted"
+	ReasonWindowClampExpired     = "WindowClampExpired"
+)
+
 
 // Defines the desired state of a backup plan.
 type BackupPlanSpec struct {
@@ -168,7 +186,6 @@ type BackupPlanStatus struct {
 	// The timestamp for the next scheduled backup.
 	// +optional
 	NextBackupTime metav1.Time `json:"nextBackupTime,omitempty"`
-	// TODO(b/205148277): add more status/conditions e.g.: to signal successful scheduling
 
 	// The current state of the backup plan.
 	// +optional
@@ -187,6 +204,9 @@ type BackupPlanStatus struct {
 	// The most recent backups created by the backup plan.
 	// +optional
 	RecentBackups []BackupInfo `json:"recentBackups,omitempty"`
+	// ActiveBackups contains references to child Backup CRs currently executing (Creating or InProgress).
+	// +optional
+	ActiveBackups []corev1.ObjectReference `json:"activeBackups,omitempty"`
 	// Counts from the most recent successful backup, used for project-level attribution.
 	// LastSuccessfulBackupPodCountByNamespace maps namespace to the number of workload pods in the last successful backup.
 	// +optional
@@ -227,6 +247,52 @@ const (
 	MessageTelemetrySyncedFormat     = "Per-namespace telemetry synced from backup %s"
 	MessageTelemetryBackfilledFormat = "Per-namespace telemetry backfilled from legacy status of backup %s"
 	MessageBackupPlanDeactivated     = "BackupPlan is deactivated, per-namespace telemetry cleared"
+)
+
+const (
+	// MaxRecentBackups is the maximum number of entries kept in
+	// BackupPlanStatus.RecentBackups by BackupPlanReconciler.
+	MaxRecentBackups = 2
+	// MaxConcurrencyAnnotation is the Backup annotation key written by
+	// BackupPlanReconciler and ManualBackupRequestReconciler.
+	MaxConcurrencyAnnotation = "maxConcurrency"
+	// DefaultMaxConcurrency is the default value stamped for
+	// MaxConcurrencyAnnotation when BackupSchedule.MaxConcurrency is unset.
+	DefaultMaxConcurrency = 2
+)
+
+// Condition messages written by BackupPlanReconciler for Ready and
+// BackupCurrent.
+const (
+	// MessageBackupPlanReconciled is the Ready=True condition message written by
+	// BackupPlanReconciler.
+	MessageBackupPlanReconciled = "Backup Plan reconciled successfully"
+	// MessageInitialBackupPending is the BackupCurrent=Unknown condition message
+	// written by BackupPlanReconciler before the first successful backup.
+	MessageInitialBackupPending = "Plan is newly created; initial backup execution is pending."
+	// MessageFreshBackupExists is the BackupCurrent=True condition message
+	// written by BackupPlanReconciler when a fresh backup exists.
+	MessageFreshBackupExists = "Fresh backup exists for this plan."
+)
+
+// Values written to BackupPlanStatus.LastBackupStateReason by
+// BackupPlanReconciler.
+const (
+	// LastBackupReasonSucceeded is the LastBackupStateReason written when the
+	// last backup succeeded.
+	LastBackupReasonSucceeded = "Last backup succeeded"
+	// LastBackupReasonFailed is the default LastBackupStateReason written when
+	// the last backup failed without a reason.
+	LastBackupReasonFailed = "Last backup failed"
+	// LastBackupReasonSkipped is the default LastBackupStateReason written when
+	// the last backup was skipped without a reason.
+	LastBackupReasonSkipped = "Last backup skipped"
+	// LastBackupReasonInProgress is the LastBackupStateReason written while the
+	// last backup is in progress.
+	LastBackupReasonInProgress = "Last backup in progress"
+	// LastBackupReasonWindowExceededFormat is the LastBackupStateReason format
+	// written when a backup exceeds its backup window.
+	LastBackupReasonWindowExceededFormat = "Backup execution time exceeded backup window for backup %s. Setting appropriate backup schedule is recommended."
 )
 
 // +kubebuilder:object:root=true

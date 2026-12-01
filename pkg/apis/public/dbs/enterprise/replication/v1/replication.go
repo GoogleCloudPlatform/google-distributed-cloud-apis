@@ -118,7 +118,6 @@ type UpstreamReplicationSpec struct {
 	//
 	// Note, modifying this field will cause the primary database to restart.
 	//
-	// nullon(dbs-fleet)
 	LogReplicationSlot *bool `json:"logReplicationSlot,omitempty"`
 }
 

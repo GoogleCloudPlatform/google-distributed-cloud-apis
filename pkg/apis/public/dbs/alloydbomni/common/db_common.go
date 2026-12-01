@@ -70,7 +70,6 @@ var (
 	MultiOmniModeShortName = "multi"
 
 	// OneOmniStartingVersion starts at 15.5.5
-	// TODO(b/418016590): Handle major version dynamically.
 	OneOmniStartingVersion = "15.5.5"
 	OneOmniPgServicePath   = "/usr/lib/postgresql/15/bin"
 

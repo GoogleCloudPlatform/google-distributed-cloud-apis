@@ -37,13 +37,16 @@ const (
 	KeySharingMechanismECDHP521AES256  = "ECDH_P521_AES256"
 )
 
-// +kubebuilder:validation:Enum:=PASSTHROUGH_TO_CRYPTOBACKEND;WRAPPED_BY_CRYPTOBACKEND;WRAPPED_BY_ROOTKEY
+// +kubebuilder:validation:Enum:=PASSTHROUGH_TO_CRYPTOBACKEND;WRAPPED_BY_CRYPTOBACKEND;WRAPPED_BY_NON_CRYPTOBACKEND_ROOTKEY
 type ProtectionMode string
 
 const (
+	// Key is created within crypto-backend and passthrough KMS.
 	ProtectionModePassthroughToCryptoBackend ProtectionMode = "PASSTHROUGH_TO_CRYPTOBACKEND"
-	ProtectionModeWrappedByCryptoBackend     ProtectionMode = "WRAPPED_BY_CRYPTOBACKEND"
-	ProtectionModeWrappedByRootKey           ProtectionMode = "WRAPPED_BY_ROOTKEY"
+	// Key is created within KMS and wrapped by crypto-backend.
+	ProtectionModeWrappedByCryptoBackend ProtectionMode = "WRAPPED_BY_CRYPTOBACKEND"
+	// Non-cryptobackend means the key is wrapped by KMS local root key (software) or CTM root key (Thales K570 HSM).
+	ProtectionModeWrappedByNonCryptoBackendRootKey ProtectionMode = "WRAPPED_BY_NON_CRYPTOBACKEND_ROOTKEY"
 )
 
 // +genclient
@@ -143,7 +146,7 @@ type SigningKeySpec struct {
 	Algorithm SigningAlgorithm `json:"algorithm,omitempty"`
 
 	// ProtectionLevel configures how and where the key material is managed and routed.
-	// If this entire block is omitted, the KMS defaults to WRAPPED_BY_ROOTKEY ProtectionMode.
+	// If this entire block is omitted, the KMS defaults to WRAPPED_BY_NON_CRYPTOBACKEND_ROOTKEY ProtectionMode.
 	//
 	// Limited access: This field might not be available as it may not be
 	// accredited for use in your deployment. You can access it when it's approved.
@@ -168,16 +171,17 @@ type SigningKeySpec struct {
 }
 
 // ProtectionLevel bundles the cryptographic execution mode and its targeted routing backend.
-// +kubebuilder:validation:XValidation:rule="self.mode == 'WRAPPED_BY_ROOTKEY' ? !has(self.cryptoBackendRef) : true",message="cryptoBackendRef must be omitted when mode is WRAPPED_BY_ROOTKEY"
+// +kubebuilder:validation:XValidation:rule="self.mode == 'WRAPPED_BY_NON_CRYPTOBACKEND_ROOTKEY' ? !has(self.cryptoBackendRef) : true",message="cryptoBackendRef must be omitted when mode is WRAPPED_BY_NON_CRYPTOBACKEND_ROOTKEY"
+// +kubebuilder:validation:XValidation:rule="self.mode in ['PASSTHROUGH_TO_CRYPTOBACKEND', 'WRAPPED_BY_CRYPTOBACKEND'] ? has(self.cryptoBackendRef) : true",message="cryptoBackendRef must be set when mode is PASSTHROUGH_TO_CRYPTOBACKEND or WRAPPED_BY_CRYPTOBACKEND"
 type ProtectionLevel struct {
 	// Mode dictates the boundary and mechanism of cryptographic operations for the key.
-	// +kubebuilder:default:="WRAPPED_BY_ROOTKEY"
+	// +kubebuilder:default:="WRAPPED_BY_NON_CRYPTOBACKEND_ROOTKEY"
 	// +optional
 	Mode ProtectionMode `json:"mode,omitempty"`
 
 	// CryptoBackendRef is a cross-namespace reference to the target CryptoBackend Custom Resource.
-	// This field must be omitted when Mode is WRAPPED_BY_ROOTKEY.
-	// For all other modes, if this field is omitted, the KMS will default to routing to a backend named "default".
+	// This field must be set when Mode is PASSTHROUGH_TO_CRYPTOBACKEND or WRAPPED_BY_CRYPTOBACKEND.
+	// This field must be omitted when Mode is WRAPPED_BY_NON_CRYPTOBACKEND_ROOTKEY.
 	// +optional
 	CryptoBackendRef *NamespacedReference `json:"cryptoBackendRef,omitempty"`
 }

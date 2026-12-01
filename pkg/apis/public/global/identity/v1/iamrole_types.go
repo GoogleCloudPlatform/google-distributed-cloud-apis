@@ -23,6 +23,10 @@ import (
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
+// +gdcloud:manifest:relevant=true,oc=iam,component=iam,entities="roles"
+// +gdcloud:manifest:verbs=describe;list
+// +gdcloud:manifest:rbac="describe,list:organization-iam-admin,project-iam-admin,organization-iam-viewer,project-iam-viewer,custom-role-org-admin,custom-role-org-viewer,custom-role-project-viewer,custom-role-project-admin"
+// +gdcloud:manifest:skipcodegen=true
 
 // IAMRole references a predefined role in the global and/or zonal APIServer.
 // +genclient

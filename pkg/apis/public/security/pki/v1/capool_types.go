@@ -26,8 +26,9 @@ import (
 // +kubebuilder:printcolumn:name="Reason",type="string",JSONPath=".status.conditions[?(@.type=='Ready')].reason"
 // +kubebuilder:printcolumn:name="Age",type="date",JSONPath=".metadata.creationTimestamp"
 // +gdcloud:manifest:relevant=true,oc=platauth,component=pki,entities="ca-pools"
-// +gdcloud:manifest:verbs=create;update;delete;list;describe
-// +gdcloud:manifest:skipcodegen=true
+// +gdcloud:manifest:verbs=add-cas;create;delete;describe;list;remove-cas;update
+// +gdcloud:manifest:rbac="describe,list:certificate-authority-service-admin;certificate-authority-service-operation-manager;certificate-authority-service-viewer"
+// +gdcloud:manifest:rbac="create,update,delete,add-cas,remove-cas:certificate-authority-service-admin;certificate-authority-service-operation-manager"
 
 // CaPool represents a pool of Certificate Authorities.
 type CaPool struct {
@@ -42,11 +43,34 @@ type CaPoolSpec struct {
 	// Description of the CA Pool.
 	// +optional
 	Description string `json:"description,omitempty"`
+
+	// CACertificateType defines the type of CAs allowed in this pool.
+	// +optional
+	// +kubebuilder:validation:Enum=selfSignedCA;managedSubCA;externalCA
+	CACertificateType CACertificateType `json:"caCertificateType,omitempty"`
 }
+
+// +kubebuilder:validation:Enum=selfSignedCA;managedSubCA;externalCA
+type CACertificateType string
+
+const (
+	// SelfSignedCA represents a self-signed root CA managed by GDC Air-gapped.
+	SelfSignedCA CACertificateType = "selfSignedCA"
+
+	// ManagedSubCA represents a subordinate CA managed by GDC Air-gapped.
+	ManagedSubCA CACertificateType = "managedSubCA"
+
+	// ExternalCA represents a subordinate CA signed by an external root CA.
+	ExternalCA CACertificateType = "externalCA"
+)
 
 type CAStatus struct {
 	// Name of the CA.
 	Name string `json:"name"`
+
+	// State reflects the lifecycle state of the member CA.
+	// +optional
+	State CAState `json:"state,omitempty"`
 
 	// List of status conditions to indicate the status of the CA.
 	// +optional

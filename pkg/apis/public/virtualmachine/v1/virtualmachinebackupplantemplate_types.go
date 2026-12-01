@@ -30,7 +30,13 @@ type VirtualMachineBackupPlanTemplateStatus struct{}
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
 // +kubebuilder:resource:shortName={vmbackupplantemplate, vmbackupplantemplates}
+// +kubebuilder:deprecatedversion:warning="virtualmachine.gdc.goog/v1 VirtualMachineBackupPlanTemplate is being deprecated; it continues to work until at least November 2, 2027. Use spec.backupConfig.backupRepository on VirtualMachineBackupPlan instead."
 // The `VirtualMachineBackupPlanTemplates` API schema.
+//
+// Deprecated: `VirtualMachineBackupPlanTemplate` is being deprecated. It
+// continues to work until at least November 2, 2027; after that, new templates
+// might no longer be accepted. Set `spec.backupConfig.backupRepository`
+// directly on `VirtualMachineBackupPlan` instead.
 // +gdcloud:manifest:relevant=false,oc=back
 // +genclient
 type VirtualMachineBackupPlanTemplate struct {

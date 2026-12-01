@@ -45,8 +45,6 @@ var (
 
 // Defines the specification or expected state of the `ObservabilityPipeline` object.
 type ObservabilityPipelineSpec struct {
-	// TODO(nathanharrell): 'Enabled' kept for compatibility while transitioning
-	// to API 2.0, to be removed. b/235597166
 
 	// Specifies if the Observability pipeline stack is enabled.
 	Enabled bool `json:"enabled,omitempty"`
@@ -204,8 +202,6 @@ type Grafana struct {
 // Configures the additional sinks to route logs. For more information,
 // see [https://cloud.google.com/anthos/private-mode/docs/1.9/how-to/export-logs](https://cloud.google.com/anthos/private-mode/docs/1.9/how-to/export-logs).
 type AdditionalLogSink struct {
-	// TODO(nathanharrell): ClusterSelector kept for compatibility while
-	// transitioning to API 2.0, to be removed. b/235597166
 
 	ClusterSelector     ClusterSelector      `json:"clusterSelector,omitempty"`
 	FluentBitConfigMaps []string             `json:"fluentbitConfigMaps,omitempty"`
@@ -221,8 +217,6 @@ type DynamicAdditionalSink struct {
 	LogAccessLevel LogAccessLevel `json:"logAccessLevel,omitempty"`
 }
 
-// TODO(nathanharrell): ClusterSelector kept for compatibility while
-// transitioning to API 2.0, to be removed. b/235597166
 
 // Selects target clusters.
 type ClusterSelector struct {

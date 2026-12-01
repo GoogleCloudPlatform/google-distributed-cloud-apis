@@ -28,6 +28,9 @@ import (
 // +kubebuilder:printcolumn:JSONPath=`.status.conditions[?(@.type=="Ready")].reason`,name="ReadyReason",type="string"
 // +kubebuilder:printcolumn:JSONPath=`.status.conditions[?(@.type=="Healthy")].status`,name="Healthy",type="string"
 // +kubebuilder:printcolumn:JSONPath=`.status.conditions[?(@.type=="Healthy")].reason`,name="HealthyReason",type="string"
+// +gdcloud:manifest:relevant=true,oc=dbs,component=database,entities="clusters",skipcodegen=true
+// +gdcloud:manifest:verbs=failover
+// +gdcloud:manifest:rbac="failover:organization-db-admin"
 
 // Replication is the Schema for the Replications API
 type Replication struct {

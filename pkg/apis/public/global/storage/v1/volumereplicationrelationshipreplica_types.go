@@ -36,6 +36,7 @@ var _ globalv1alpha1.MuxReplicaInterface = &VolumeReplicationRelationshipReplica
 // +kubebuilder:printcolumn:name="Dest. Cluster",type="string",JSONPath=".spec.destination.clusterRef",description="The Cluster identifier to contain the destination volume"
 // +kubebuilder:printcolumn:name="Dest. PVC",type="string",JSONPath=".spec.destination.pvcOverrideName",description="The name to use for the destination PVC (default is to use the source PVC name)"
 // +kubebuilder:printcolumn:name="State",type="string",JSONPath=".status.state",description="The state of the volume replication relationship"
+// +gdcloud:manifest:relevant=false,oc=frepl
 
 // Defines the Schema for the `VolumeReplicationRelationshipReplica` API.
 // +genclient

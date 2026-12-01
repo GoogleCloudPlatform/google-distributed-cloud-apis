@@ -1026,6 +1026,11 @@ func (in *CertificateSpec) DeepCopyInto(out *CertificateSpec) {
 		*out = make([]string, len(*in))
 		copy(*out, *in)
 	}
+	if in.URIs != nil {
+		in, out := &in.URIs, &out.URIs
+		*out = make([]string, len(*in))
+		copy(*out, *in)
+	}
 	if in.Duration != nil {
 		in, out := &in.Duration, &out.Duration
 		*out = new(metav1.Duration)
@@ -1035,6 +1040,11 @@ func (in *CertificateSpec) DeepCopyInto(out *CertificateSpec) {
 		in, out := &in.RenewBefore, &out.RenewBefore
 		*out = new(metav1.Duration)
 		**out = **in
+	}
+	if in.ExtendedKeyUsages != nil {
+		in, out := &in.ExtendedKeyUsages, &out.ExtendedKeyUsages
+		*out = make([]ExtendedKeyUsageBits, len(*in))
+		copy(*out, *in)
 	}
 	in.SecretConfig.DeepCopyInto(&out.SecretConfig)
 	if in.BYOCertificate != nil {

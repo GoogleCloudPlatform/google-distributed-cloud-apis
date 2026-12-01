@@ -30,7 +30,7 @@ const (
 	CredentialId = "system.private.gdc.goog/credentialid"
 
 	// These IDs will be used to reference Rotation instructions in Toil Tasks.
-	// See go/gdch-io-docs.
+	// 
 	CredIDProm     CredentialID = "HSM-0001" // Rotate Prometheus Auth Token
 	CredIDBackup   CredentialID = "HSM-0002" // Rotate Backup Key and Backup Password
 	CredIDSSH      CredentialID = "HSM-0003" // Rotate SSH Credentials

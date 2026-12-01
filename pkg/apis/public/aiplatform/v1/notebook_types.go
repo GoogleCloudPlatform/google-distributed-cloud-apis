@@ -51,7 +51,6 @@ type NotebookError struct {
 // `NotebookStatus` defines the observed state of the Notebook.
 type NotebookStatus struct {
 	// Deprecated, use <code>Notebook</code> CR <code>Events</code>. An array of <code>NotebookCondition</code> objects.
-	// TODO(b/430501986): Replace NotebookCondition with metav1.Condition.
 	// +optional
 	Conditions []NotebookCondition `json:"conditions,omitempty"`
 	// The number of <code>Pods</code> created by the <code>StatefulSet</code> controller with their <code>Condition</code> set to <code>Ready</code>.

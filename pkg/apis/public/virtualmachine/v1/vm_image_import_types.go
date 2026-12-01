@@ -15,9 +15,13 @@
 package v1
 
 import (
+	"fmt"
+
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+
+	corev1alpha1 "github.com/googlecloudplatform/google-distributed-cloud-apis/pkg/apis/core/v1alpha1"
 )
 
 // --- Condition Types ---
@@ -27,9 +31,6 @@ const (
 
 	// ConditionTypeVMIISucceeded tracks the end-to-end import, translation, and caching phases.
 	ConditionTypeVMIISucceeded = "Succeeded"
-
-	// ConditionTypeVMIITimeout tracks if any phase of the import timed out.
-	ConditionTypeVMIITimeout = "Timeout"
 
 	// ConditionTypeVMIIReady is the top-level summary condition.
 	//
@@ -50,6 +51,10 @@ const (
 	ReasonVMIISourceDiskLookupFailed                = "SourceDiskLookupFailed"
 	ReasonVMIISourceFileImportInProgress            = "SourceFileImportInProgress"
 	ReasonVMIISourceDiskWaiting                     = "SourceDiskWaiting"
+
+	// Applies to both the SourceDiskReady and Succeeded conditions when the source
+	// object (BYO raw image in object storage) does not exist.
+	ReasonVMIISourceObjectNotFound = "SourceObjectNotFound"
 
 	// Applies to the Succeeded condition.
 	ReasonVMIIAllPhasesComplete         = "AllPhasesComplete"
@@ -80,14 +85,17 @@ const (
 	ReasonVMIIImportJobInProgress       = "ImportJobInProgress"
 	ReasonVMIIImageCacheInProgress      = "ImageCacheInProgress"
 
-	// Applies to timeouts.
-	ReasonVMIICreationTimeout    = "CreationTimeout"
-	ReasonVMIITranslationTimeout = "TranslationTimeout"
-	ReasonVMIIImageUploadTimeout = "ImageUploadTimeout"
-	ReasonVMIIDeletionTimeout    = "DeletionTimeout"
+	// Applies to phases that exceed their expected duration. These are reported on
+	// ConditionTypeVMIISucceeded with metav1.ConditionUnknown, because the phase has not
+	// definitively failed; it is still being retried and may yet succeed.
+	ReasonVMIICreationUnusuallyDelayed    = "CreationUnusuallyDelayed"
+	ReasonVMIITranslationUnusuallyDelayed = "TranslationUnusuallyDelayed"
+	ReasonVMIIImageImportUnusuallyDelayed = "ImageImportUnusuallyDelayed"
+	ReasonVMIIDeletionUnusuallyDelayed    = "DeletionUnusuallyDelayed"
 )
 
-// VirtualMachineImageImportTransitionKey represents a transition key for VirtualMachineImageImport.
+// VirtualMachineImageImportTransitionKey represents a transition key for VirtualMachineImageImport,
+// which is typically formatted as conditionType/conditionReason or state.
 type VirtualMachineImageImportTransitionKey string
 
 // VirtualMachineImageImportTransitionTime represents a transition time with a key.
@@ -109,9 +117,10 @@ type VirtualMachineImageImportTransitionTime struct {
 // +kubebuilder:subresource:status
 // +kubebuilder:storageversion
 // +kubebuilder:resource:shortName={vmimageimport, vmimageimports}
-// +gdcloud:manifest:relevant=true,oc=vmm,component=compute,multigroup=true
-// +gdcloud:manifest:entities="images",verbs=import,skipcodegen=true
+// +gdcloud:manifest:relevant=true,oc=vmm,component=compute,entities="images"
+// +gdcloud:manifest:verbs=import
 // +gdcloud:manifest:rbac="import:vmm-admin,project-vm-image-admin"
+// +gdcloud:manifest:skipcodegen=true
 type VirtualMachineImageImport struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
@@ -181,7 +190,11 @@ type VirtualMachineImageImportStatus struct {
 
 	// A list of any errors that occurred during the reconciliation of this resource.
 	// +optional
+	// Deprecated: Errors is deprecated. Please use ErrorStatus instead.
 	Errors []VMMError `json:"errors,omitempty"`
+	// ErrorStatus contains any errors that occurred during the reconciliation of this resource.
+	// +optional
+	ErrorStatus *corev1alpha1.ErrorStatus `json:"errorStatus,omitempty"`
 }
 
 // Points to the resource from which the image contents are populated.
@@ -245,6 +258,11 @@ type VirtualMachineImageImportList struct {
 	metav1.ListMeta `json:"metadata,omitempty"`
 
 	Items []VirtualMachineImageImport `json:"items"`
+}
+
+// VirtualMachineImageImportConditionTransitionKey returns a transition key formatted as conditionType/conditionReason.
+func VirtualMachineImageImportConditionTransitionKey(conditionType, conditionReason string) VirtualMachineImageImportTransitionKey {
+	return VirtualMachineImageImportTransitionKey(fmt.Sprintf("%s/%s", conditionType, conditionReason))
 }
 
 // GetTransitionTime returns the transition time for the specified key if present.

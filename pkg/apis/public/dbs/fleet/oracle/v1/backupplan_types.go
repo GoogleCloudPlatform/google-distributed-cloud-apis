@@ -37,12 +37,13 @@ type BackupPlanStatus struct {
 	eebackupplanapi.BackupPlanStatus `json:",inline"`
 }
 
-//+kubebuilder:object:root=true
-//+kubebuilder:subresource:status
+// +kubebuilder:object:root=true
+// +kubebuilder:subresource:status
 // +kubebuilder:storageversion
-//+kubebuilder:printcolumn:JSONPath=`.status.phase`,name="Phase",type="string"
-//+kubebuilder:printcolumn:JSONPath=".status.lastBackupTime",name="LastBackupTime",type="string"
-//+kubebuilder:printcolumn:JSONPath=".status.nextBackupTime",name="NextBackupTime",type="string"
+// +kubebuilder:printcolumn:JSONPath=`.status.phase`,name="Phase",type="string"
+// +kubebuilder:printcolumn:JSONPath=".status.lastBackupTime",name="LastBackupTime",type="string"
+// +kubebuilder:printcolumn:JSONPath=".status.nextBackupTime",name="NextBackupTime",type="string"
+// +gdcloud:manifest:relevant=false,oc=dbs
 
 // BackupPlan is the Schema for the backupplans API
 type BackupPlan struct {

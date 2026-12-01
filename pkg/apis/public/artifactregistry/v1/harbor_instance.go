@@ -112,6 +112,12 @@ const (
 	// The status condition that indicates the audit logging target
 	// represented by the AuditLoggingTarget object is ready.
 	AuditLoggingTargetReady = "AuditLoggingTargetReady"
+	// The status condition that indicates the monitoring target
+	// represented by the MonitoringTarget object is ready.
+	MonitoringTargetReady = "MonitoringTargetReady"
+	// The status condition that indicates the metrics proxy sidecar
+	// represented by the MetricsProxySidecar object is ready.
+	MetricsProxySidecarReady = "MetricsProxySidecarReady"
 )
 
 // HarborInstance Condition Reason
@@ -137,6 +143,24 @@ const (
 	ReasonAuditLoggingTargetNotReady = "AuditLoggingTargetNotReady"
 	// A condition reason for the condition type `AuditLoggingTargetReady`, indicating that the audit logging target is ready.
 	ReasonAuditLoggingTargetReady = "AuditLoggingTargetReady"
+	// A condition reason for the condition type `MonitoringTargetReady`, indicating that the monitoring target is not ready.
+	ReasonMonitoringTargetNotReady = "MonitoringTargetNotReady"
+	// A condition reason for the condition type `MonitoringTargetReady`, indicating that the monitoring target is ready.
+	ReasonMonitoringTargetReady = "MonitoringTargetReady"
+	// A condition reason for the condition type `MonitoringTargetReady`, indicating that the monitoring target is reconciling/provisioning.
+	ReasonMonitoringTargetReconciling = "MonitoringTargetReconciling"
+	// A condition reason for the condition type `MonitoringTargetReady`, indicating that the monitoring target scrape job is unhealthy.
+	ReasonMonitoringTargetScrapeJobUnhealthy = "MonitoringTargetScrapeJobUnhealthy"
+	// A condition reason for the condition type `MonitoringTargetReady`, indicating that the monitoring target certificate or certificate secret failed.
+	ReasonMonitoringTargetCertificateFailed = "MonitoringTargetCertificateFailed"
+	// A condition reason for the condition type `MonitoringTargetReady`, indicating that the monitoring target configuration failed.
+	ReasonMonitoringTargetConfigFailed = "MonitoringTargetConfigFailed"
+	// A condition reason for the condition type `MonitoringTargetReady`, indicating that the monitoring target creation or retrieval failed.
+	ReasonMonitoringTargetFailed = "MonitoringTargetFailed"
+	// A condition reason for the condition type `MetricsProxySidecarReady`, indicating that the metrics proxy sidecars are not ready.
+	ReasonMetricsProxySidecarNotReady = "MetricsProxySidecarNotReady"
+	// A condition reason for the condition type `MetricsProxySidecarReady`, indicating that the metrics proxy sidecars are ready.
+	ReasonMetricsProxySidecarReady = "MetricsProxySidecarReady"
 )
 
 // HelmReconciliation Condition Reason

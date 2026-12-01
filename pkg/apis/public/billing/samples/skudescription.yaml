@@ -4,7 +4,7 @@
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#     https:#www.apache.org/licenses/LICENSE-2.0
+#     https://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
@@ -22,7 +22,6 @@ skuID: 34A1-F9B1-DC13
 invoiceDescription: "GDCH Tactical Edge: Loss / Damage / Destruction [US]"
 description: "Fees paid for loss or damage or request to destruct the GDCH Tactical edge Device"
 category: edge
-deprecationTime:
 pricingInfo:
   - unitPrice:
       currencyCode: USD
@@ -41,7 +40,6 @@ skuID: 53F3-F2F8-54A9
 invoiceDescription: "GDCH Tactical Edge: Device Pickup [US]"
 description: "Pickup of Tactical Edge device from GSS location in Thornton, CO"
 category: edge
-deprecationTime:
 pricingInfo:
   - unitPrice:
       currencyCode: USD

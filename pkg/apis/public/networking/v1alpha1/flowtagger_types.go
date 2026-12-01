@@ -32,6 +32,8 @@ import (
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
 // +kubebuilder:subresource:status
 // +kubebuilder:resource:shortName={ft,fts}
+// +kubebuilder:printcolumn:name="TraceID",type="integer",JSONPath=".status.traceID"
+// +kubebuilder:printcolumn:name="Age",type="date",JSONPath=".metadata.creationTimestamp"
 // +gdcloud:manifest:relevant=false,oc=unet
 type FlowTagger struct {
 	metav1.TypeMeta   `json:",inline"`
@@ -101,14 +103,32 @@ type FlowTaggerEntity struct {
 	ResourceInfo *ResourceInfo `json:"resourceInfo,omitempty"`
 }
 
+// ClusterInfo provides a reference to the cluster where the resource is located, including cluster type and project.
+type ClusterInfo struct {
+	corev1.TypedObjectReference `json:",inline"`
+
+	// StandardUserClusterProjectName is the project name if this resource belongs to a Standard User Cluster.
+	// +optional
+	StandardUserClusterProjectName string `json:"standardUserClusterProjectName,omitempty"`
+}
+
 // ResourceInfo contains information about a flow tagger resource.
-// +kubebuilder:validation:XValidation:rule="size(self.name) > 0 && size(self.kind) > 0 && size(self.__namespace__) > 0 && size(self.clusterInfo.name) > 0 && size(self.clusterInfo.kind) > 0", message="name, kind, namespace, clusterInfo.name, and clusterInfo.kind are required and must not be empty."
-// +kubebuilder:validation:XValidation:rule="self.kind in ['Pod', 'Service']", message="kind must be either Pod or Service"
+// Supported kinds:
+//   - Pod, Service: clusterInfo is required and identifies the cluster hosting the resource.
+//   - VirtualMachine: the VM is looked up in the management API server in the given
+//     namespace and resolved to the first IP address of its first network interface.
+//     clusterInfo is ignored.
+//
+// +kubebuilder:validation:XValidation:rule="size(self.name) > 0 && size(self.kind) > 0 && size(self.__namespace__) > 0", message="name, kind, and namespace are required and must not be empty."
+// +kubebuilder:validation:XValidation:rule="self.kind in ['Pod', 'Service', 'VirtualMachine']", message="kind must be one of Pod, Service, or VirtualMachine"
+// +kubebuilder:validation:XValidation:rule="self.kind == 'VirtualMachine' || (has(self.clusterInfo) && size(self.clusterInfo.name) > 0 && size(self.clusterInfo.kind) > 0)", message="clusterInfo.name and clusterInfo.kind are required and must not be empty for kind Pod and Service."
 type ResourceInfo struct {
 	corev1.TypedObjectReference `json:",inline"`
 
-	// ClusterRef provides a reference to the cluster where the resource is located.
-	ClusterRef corev1.TypedObjectReference `json:"clusterInfo"`
+	// ClusterInfo provides a reference to the cluster where the resource is located.
+	// Required for Pod and Service; ignored for VirtualMachine.
+	// +optional
+	ClusterInfo ClusterInfo `json:"clusterInfo"`
 }
 
 // Defines the observed state of the `FlowTagger` resource.

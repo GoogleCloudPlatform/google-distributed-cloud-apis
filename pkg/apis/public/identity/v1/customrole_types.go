@@ -20,16 +20,12 @@ import (
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
+// +gdcloud:manifest:relevant=false,oc=iam
 // Represents a template for a zonal CustomRole
 // Custom roles provide fine-grained control over user permissions, unlike predefined roles.
 // This allows organizations to tailor access rights to their specific needs, balancing operational
 // efficiency with security. By adhering to the principle of least privilege, custom roles
 // significantly enhance security and protect sensitive data.
-// +gdcloud:manifest:relevant=true,oc=iam,component=iam,entities="roles"
-// +gdcloud:manifest:verbs=create;delete;describe;list;update;
-// +gdcloud:manifest:rbac="create,delete,describe,update,list:organization-iam-admin,custom-role-org-admin,custom-role-project-admin,project-iam-admin"
-// +gdcloud:manifest:rbac="describe,list:organization-iam-viewer,custom-role-org-viewer,custom-role-project-viewer,project-iam-viewer"
-// +gdcloud:manifest:skipcodegen=true
 // +genclient
 type CustomRole struct {
 	metav1.TypeMeta   `json:",inline"`

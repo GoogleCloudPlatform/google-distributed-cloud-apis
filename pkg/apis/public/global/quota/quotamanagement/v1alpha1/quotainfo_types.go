@@ -21,6 +21,7 @@ import (
 // +genclient
 // +kubebuilder:object:root=true
 // +kubebuilder:storageversion
+// +gdcloud:manifest:relevant=false,oc=quota
 
 // A view of the quota definition and effective quota value for a particular project or organization. The effective quota value is derived from the default quota defined in QuotaDefinition and the grantedValue of the QuotaValue of a project/organization and all its ancestors.
 type QuotaInfo struct {

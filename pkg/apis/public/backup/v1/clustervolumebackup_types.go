@@ -74,10 +74,7 @@ type ClusterVolumeBackupStatus struct {
 // +kubebuilder:subresource:status
 // +kubebuilder:storageversion
 // +kubebuilder:printcolumn:name="State",type="string",JSONPath=".status.state"
-// +gdcloud:manifest:relevant=true,oc=back,component=backup,entities="cluster-volume-backups"
-// +gdcloud:manifest:verbs=describe;list
-// +gdcloud:manifest:rbac="describe,list:organization-cluster-backup-admin"
-// +gdcloud:manifest:skipcodegen=true
+// +gdcloud:manifest:relevant=false,oc=back
 // +genclient
 // Defines the schema for the `ClusterVolumeBackup` API.
 type ClusterVolumeBackup struct {

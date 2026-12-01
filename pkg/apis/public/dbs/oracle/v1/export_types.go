@@ -39,6 +39,7 @@ type ExportStatus struct {
 // +kubebuilder:printcolumn:JSONPath=".spec.databaseName",name="Database Name",type="string"
 // +kubebuilder:printcolumn:JSONPath=".spec.exportLocation.type",name="ObjectStore",type="string"
 // +kubebuilder:printcolumn:JSONPath=`.status.phase`,name="Phase",type="string"
+// +gdcloud:manifest:relevant=false,oc=dbs
 
 // Export is the Schema for the export API.
 type Export struct {

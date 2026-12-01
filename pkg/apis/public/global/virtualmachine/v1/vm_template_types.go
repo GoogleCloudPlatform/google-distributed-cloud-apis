@@ -15,6 +15,7 @@
 package v1
 
 import (
+	corev1alpha1 "github.com/googlecloudplatform/google-distributed-cloud-apis/pkg/apis/core/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	globalv1alpha1 "github.com/googlecloudplatform/google-distributed-cloud-apis/pkg/apis/common/global/v1alpha1"
@@ -35,10 +36,15 @@ const (
 )
 
 // Represents a template of a Virtual Machine.
+// +genclient
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
 // +kubebuilder:resource:shortName={vmtemplate, vmtemplates}
 // +kubebuilder:printcolumn:name="Ready",type="string",JSONPath=".status.conditions[?(@.type==\"Ready\")].status"
+// +gdcloud:manifest:relevant=true,oc=vmm,component=compute,entities="instance-templates"
+// +gdcloud:manifest:verbs=create;delete;describe;list
+// +gdcloud:manifest:rbac="create,delete,describe,list:project-vm-admin"
+// +gdcloud:manifest:skipcodegen=true
 type VirtualMachineTemplate struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
@@ -49,6 +55,10 @@ type VirtualMachineTemplate struct {
 
 // Contains the observed state of the Virtual Machine Template.
 type VirtualMachineTemplateStatus struct {
+	// ErrorStatus contains a detailed log of errors encountered during reconciliation.
+	// +optional
+	ErrorStatus *corev1alpha1.ErrorStatus `json:"errorStatus,omitempty"`
+
 	globalv1alpha1.MuxStatus `json:",inline"`
 
 	// The list of zone statuses where the resource is rolled out to.

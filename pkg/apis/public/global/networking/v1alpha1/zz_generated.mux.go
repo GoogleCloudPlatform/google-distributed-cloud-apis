@@ -78,3 +78,59 @@ func (r *FlowTagger) GetStatus() v1alpha1.MuxStatusInterface {
 func (r *FlowTagger) SetStatus(status v1alpha1.MuxStatusInterface) error {
 	return v1alpha1.NewMuxStatusAccessor(&r.Status).SetStatus(status)
 }
+
+var _ v1alpha1.MuxReplicaInterface = &FlowGeneratorReplica{}
+
+func (r *FlowGeneratorReplica) GetSpec() any {
+	return v1alpha1.NewTypedFieldAccessor(&r.Spec).GetField()
+}
+
+func (r *FlowGeneratorReplica) SetSpec(spec any) error {
+	return v1alpha1.NewTypedFieldAccessor(&r.Spec).SetField(spec)
+}
+
+func (r *FlowGeneratorReplica) GetStatus() any {
+	return v1alpha1.NewTypedFieldAccessor(&r.Status).GetField()
+}
+
+func (r *FlowGeneratorReplica) SetStatus(status any) error {
+	return v1alpha1.NewTypedFieldAccessor(&r.Status).SetField(status)
+}
+
+var _ v1alpha1.MuxStatusInterface = &FlowGeneratorStatus{}
+
+func (s *FlowGeneratorStatus) GetZones() v1alpha1.ListMap[string, v1alpha1.ZoneStatusInterface] {
+	return v1alpha1.NewZoneStatusListAccessor(&s.Zones).GetZones()
+}
+
+func (s *FlowGeneratorStatus) SetZones(zones v1alpha1.ListMap[string, v1alpha1.ZoneStatusInterface]) error {
+	return v1alpha1.NewZoneStatusListAccessor(&s.Zones).SetZones(zones)
+}
+
+var _ v1alpha1.ZoneStatusInterface = &FlowGeneratorZoneStatus{}
+
+func (s *FlowGeneratorZoneStatus) GetReplicaStatus() any {
+	return v1alpha1.NewTypedFieldAccessor(&s.ReplicaStatus).GetField()
+}
+
+func (s *FlowGeneratorZoneStatus) SetReplicaStatus(replicaStatus any) error {
+	return v1alpha1.NewTypedFieldAccessor(&s.ReplicaStatus).SetField(replicaStatus)
+}
+
+var _ v1alpha1.MuxResourceInterface = &FlowGenerator{}
+
+func (r *FlowGenerator) GetSpec() any {
+	return v1alpha1.NewTypedFieldAccessor(&r.Spec).GetField()
+}
+
+func (r *FlowGenerator) SetSpec(spec any) error {
+	return v1alpha1.NewTypedFieldAccessor(&r.Spec).SetField(spec)
+}
+
+func (r *FlowGenerator) GetStatus() v1alpha1.MuxStatusInterface {
+	return v1alpha1.NewMuxStatusAccessor(&r.Status).GetStatus()
+}
+
+func (r *FlowGenerator) SetStatus(status v1alpha1.MuxStatusInterface) error {
+	return v1alpha1.NewMuxStatusAccessor(&r.Status).SetStatus(status)
+}

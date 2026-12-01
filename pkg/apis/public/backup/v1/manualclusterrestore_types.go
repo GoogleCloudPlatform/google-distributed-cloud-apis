@@ -52,6 +52,9 @@ type ManualClusterRestoreRequestSpec struct {
 // +gdcloud:manifest:rbac="create:organization-cluster-backup-admin"
 // +gdcloud:manifest:skipcodegen=true
 // Defines the schema for the `ManualClusterRestoreRequest` API.
+// +gdcloud:manifest:relevant=true,oc=back,component=backup,entities="cluster-restores"
+// +gdcloud:manifest:verbs=create
+// +gdcloud:manifest:rbac="create:organization-cluster-backup-admin"
 type ManualClusterRestoreRequest struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`

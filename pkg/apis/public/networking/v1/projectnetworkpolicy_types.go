@@ -31,6 +31,11 @@ import (
 // +kubebuilder:printcolumn:name="TYPE",type="string",JSONPath=".spec.policyType"
 // +kubebuilder:printcolumn:name="READY",type="string",JSONPath=".status.conditions[?(@.type=='Ready')].status"
 // +kubebuilder:printcolumn:name="AGE",type="date",JSONPath=".metadata.creationTimestamp"
+// +gdcloud:manifest:relevant=true,oc=unet,component=network,entities="project-network-policies"
+// +gdcloud:manifest:verbs=create;delete;describe;update;list
+// +gdcloud:manifest:rbac="create,delete,list,describe,update:project-networkpolicy-admin"
+// +gdcloud:manifest:rbac="list,describe:project-networkpolicy-viewer"
+// +gdcloud:manifest:skipcodegen=true
 // Contains the Schema for the `ProjectNetworkPolicy` API.
 // +genclient
 type ProjectNetworkPolicy struct {
@@ -285,6 +290,10 @@ type ProjectNetworkPolicyPeer struct {
 	IPBlocks []k8snetworkingv1.IPBlock `json:"ipBlocks,omitempty"`
 }
 
+// MaxPolicyProjects is the maximum number of project names allowed in a
+// single PolicyProjects selector on a ProjectNetworkPolicy.
+const MaxPolicyProjects = 200
+
 // Represents a collection of projects that is used to match a set of projects.
 // +kubebuilder:validation:MaxProperties:=1
 type PolicyProjects struct {
@@ -292,8 +301,8 @@ type PolicyProjects struct {
 	// the organization based on their name.
 	// The project namespace is derived from the project network policy's namespace.
 	// If this field is empty or missing, this rule matches all projects.
-	// A maximum of one item must be specified.
-	// +kubebuilder:validation:MaxItems:=1
+	// A maximum of 200 items can be specified.
+	// +kubebuilder:validation:MaxItems:=200
 	// +kubebuilder:default:={}
 	MatchNames []string `json:"matchNames,omitempty"`
 }
@@ -301,7 +310,7 @@ type PolicyProjects struct {
 // ProjectSelector selects projects and workloads.
 // +kubebuilder:validation:MaxProperties:=2
 // +kubebuilder:validation:XValidation:rule="!(has(self.workloads) && has(self.workloadSelector))",message="`workloadSelector` is deprecated and cannot be used with `userWorkloadSelector`"
-// +kubebuilder:validation:XValidation:rule="!(size(self.projects.matchNames) == 0 && has(self.workloadSelector) && has(self.workloadSelector.labelSelector.clusters) && size(self.workloadSelector.labelSelector.clusters.matchLabels) == 1)",message="A project name must be specified in `projects.matchNames` when selecting a specific cluster"
+// +kubebuilder:validation:XValidation:rule="!(size(self.projects.matchNames) != 1 && has(self.workloadSelector) && has(self.workloadSelector.labelSelector.clusters) && size(self.workloadSelector.labelSelector.clusters.matchLabels) == 1)",message="A project name must be specified in `projects.matchNames` when selecting a specific cluster"
 type ProjectSelector struct {
 	// The projects to apply the network policy to.
 	// If empty, this rule matches all projects.

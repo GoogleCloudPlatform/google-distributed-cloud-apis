@@ -31,6 +31,7 @@ type InstanceHealthStatus struct {
 // +kubebuilder:storageversion
 // +kubebuilder:printcolumn:JSONPath=`.status.consecutiveHealthcheckFailures`,name="Failures",type="string"
 // +kubebuilder:printcolumn:JSONPath=`.status.lastHealthcheckRunTime`,name="Last Healthcheck",type="string"
+// +gdcloud:manifest:relevant=false,oc=dbs
 
 // InstanceHealth is the Schema for the InstanceHealth API
 type InstanceHealth struct {

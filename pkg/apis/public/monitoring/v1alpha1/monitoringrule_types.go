@@ -70,6 +70,52 @@ type AlertRule struct {
 
 	// GroupbyLabels defines the list of logical/metadata labels used to aggregate alerts into incidents.
 	GroupbyLabels []string `json:"groupby_labels,omitempty"`
+
+	// InhibitedBy defines parent alerts that mute this alert when active.
+	// +kubebuilder:validation:Optional
+	InhibitedBy []InhibitByRule `json:"inhibited_by,omitempty"`
+
+	// Inhibits defines child alerts suppressed when this alert is active.
+	// +kubebuilder:validation:Optional
+	Inhibits []InhibitTargetRule `json:"inhibits,omitempty"`
+}
+
+// InhibitByRule defines a rule where parent alerts mute the current alert.
+type InhibitByRule struct {
+	// Name is the optional unique identifier for this inhibition rule.
+	// +kubebuilder:validation:Optional
+	Name string `json:"name,omitempty"`
+
+	// SourceAlert is the name of the parent alert that mutes the current alert.
+	// +kubebuilder:validation:Required
+	SourceAlert string `json:"source_alert"`
+
+	// SourceResource is the OC/component name of the source alert (defaults to MonitoringRule Resource Label).
+	// +kubebuilder:validation:Optional
+	SourceResource string `json:"source_resource,omitempty"`
+
+	// Equal is the list of label keys that must match between source and target alerts.
+	// +kubebuilder:validation:Optional
+	Equal []string `json:"equal,omitempty"`
+}
+
+// InhibitTargetRule defines a rule where the current alert mutes child alerts.
+type InhibitTargetRule struct {
+	// Name is the optional unique identifier for this inhibition rule.
+	// +kubebuilder:validation:Optional
+	Name string `json:"name,omitempty"`
+
+	// TargetAlert is the name of the child alert to mute when the current alert fires.
+	// +kubebuilder:validation:Required
+	TargetAlert string `json:"target_alert"`
+
+	// TargetResource is the OC/component name of the target alert (defaults to MonitoringRule Resource Label, or "*" for global scope).
+	// +kubebuilder:validation:Optional
+	TargetResource string `json:"target_resource,omitempty"`
+
+	// Equal is the list of label keys that must match between source and target alerts.
+	// +kubebuilder:validation:Optional
+	Equal []string `json:"equal,omitempty"`
 }
 
 // Defines the observed state of the `MonitoringRule` object.

@@ -19,18 +19,32 @@ import (
 )
 
 const (
-	EnableMTLSLabel = "monitoring.gdc.goog/enable-mtls"
+	EnableMTLSLabel    = "monitoring.gdc.goog/enable-mtls"
+	AllNamespacesLabel = "monitoring.gdc.goog/all-namespaces"
 )
 
+// podMetricsEndpoints and metricsEndpoint are resolved by precedence rather
+// than by a CEL mutual-exclusivity rule: podMetricsEndpoints is a value struct,
+// so Go clients always send it and CRD defaulting then fills it in, which makes
+// has(self.podMetricsEndpoints) an unreliable signal. The monitoringtarget
+// helmvalidator rejects charts that set both.
+
 // Defines the specification or expected state of the `MonitoringTarget` object.
+// Set either `podMetricsEndpoints` or `metricsEndpoint`, not both. When
+// `metricsEndpoint` is set, `podMetricsEndpoints` fields must not be set; only
+// the values the API server fills in by default are tolerated.
 type MonitoringTargetSpec struct {
-	// The matching pattern that identifies pods for this job. To establish a
-	// relationship between different selectors, use `AND`.
+	// The matching pattern that identifies targets for this job.
 	Selector MonitoringTargetSelectors `json:"selector,omitempty"`
 
-	// The endpoint exposed for this job. The endpoint uses the style of
-	// Prometheus.
+	// Legacy pod metrics endpoint definition (retained for backward compatibility).
+	// Must not be set together with metricsEndpoint.
 	PodMetricsEndpoints MonitoringTargetPodMetricsEndpoints `json:"podMetricsEndpoints,omitempty"`
+
+	// MetricsEndpoint defines generalized scrape configuration supporting non-pod roles.
+	// Must not be set together with podMetricsEndpoints.
+	// +optional
+	MetricsEndpoint *MonitoringTargetMetricsEndpoint `json:"metricsEndpoint,omitempty"`
 }
 
 // Provides selectors that determine which pods to monitor.
@@ -163,6 +177,195 @@ type MonitoringTargetMetricsRelabeling struct {
 	// extracted value in a `replace` action. Capture groups of regular
 	// expressions are available.
 	Replacement string `json:"replacement,omitempty"`
+}
+
+// ScrapeRole defines the Kubernetes Service Discovery role.
+// The spellings are passed verbatim to Prometheus' kubernetes_sd_config and
+// must match the roles it accepts.
+// +kubebuilder:validation:Enum=pod;service;node;endpoints;endpointslice;ingress
+type ScrapeRole string
+
+// The Kubernetes service discovery roles a MonitoringTarget can use.
+const (
+	ScrapeRolePod           ScrapeRole = "pod"
+	ScrapeRoleService       ScrapeRole = "service"
+	ScrapeRoleNode          ScrapeRole = "node"
+	ScrapeRoleEndpoints     ScrapeRole = "endpoints"
+	ScrapeRoleEndpointSlice ScrapeRole = "endpointslice"
+	ScrapeRoleIngress       ScrapeRole = "ingress"
+)
+
+// MonitoringTargetMetricsEndpoint configures generalized metrics collection endpoints.
+type MonitoringTargetMetricsEndpoint struct {
+	// Role defines the Kubernetes Service Discovery role. Defaults to pod.
+	// +kubebuilder:default:=pod
+	Role ScrapeRole `json:"role,omitempty"`
+
+	// Scheme to use when scraping metrics (http or https). Defaults to http.
+	// +kubebuilder:default:=http
+	// +kubebuilder:validation:Enum=http;https
+	Scheme string `json:"scheme,omitempty"`
+
+	// MetricsPath to scrape. Defaults to /metrics.
+	// +kubebuilder:default:="/metrics"
+	MetricsPath string `json:"metricsPath,omitempty"`
+
+	// ScrapeInterval defines the scrape frequency (e.g. 30s, 60s). Defaults to 60s.
+	// +kubebuilder:default:="60s"
+	ScrapeInterval string `json:"scrapeInterval,omitempty"`
+
+	// ScrapeTimeout defines the scrape timeout (e.g. 10s). Defaults to 10s.
+	// +kubebuilder:default:="10s"
+	ScrapeTimeout string `json:"scrapeTimeout,omitempty"`
+
+	// HonorTimestamps controls whether Prometheus honors timestamps in scraped data.
+	// Defaults to true when unset.
+	HonorTimestamps *bool `json:"honorTimestamps,omitempty"`
+
+	// Params defines optional HTTP query parameters.
+	Params map[string][]string `json:"params,omitempty"`
+
+	// RelabelConfigs defines pre-scrape relabeling rules (target address/port rewriting).
+	RelabelConfigs []MonitoringTargetRelabelConfig `json:"relabelConfigs,omitempty"`
+
+	// MetricsRelabelings defines post-scrape metric filtering and label
+	// transformations. The accepted actions are replace, keep, drop, labelmap,
+	// labeldrop, labelkeep, lowercase, uppercase, keepequal and dropequal. An
+	// omitted action is replace.
+	MetricsRelabelings []MonitoringTargetMetricsRelabeling `json:"metricsRelabelings,omitempty"`
+
+	// TLSConfig defines custom TLS settings, including CA certs and insecureSkipVerify.
+	TLSConfig *MonitoringTargetTLSConfig `json:"tlsConfig,omitempty"`
+
+	// Authorization defines the credential sent with each scrape, read from
+	// credentialsFile.
+	Authorization *MonitoringTargetAuthorization `json:"authorization,omitempty"`
+
+	// StaticConfig lists targets by address instead of discovering them through
+	// the Kubernetes API. When it is non-empty the endpoint is a static endpoint:
+	// no service discovery is configured, `role` is ignored, and none of the
+	// default relabelings that derive labels from discovery metadata are emitted.
+	// `selectors`, `selector.matchLabels` and `selector.matchAnnotations` must not
+	// be set. `relabelConfigs` is still applied, last, so a static target can still
+	// have its `__address__` rewritten.
+	StaticConfig []MonitoringTargetStaticConfig `json:"staticConfig,omitempty"`
+
+	// Selectors narrows Kubernetes service discovery at the API-server level,
+	// mirroring Prometheus' kubernetes_sd_config `selectors`. Each entry's `role`
+	// must be compatible with the endpoint `role`: a role may select itself and
+	// the object kinds it fans out to (for example `endpoints` may carry `pod`,
+	// `service` and `endpoints` selectors), and Prometheus rejects duplicate roles
+	// within one discovery config. Must not be set for static endpoints.
+	Selectors []MonitoringTargetSelectorConfig `json:"selectors,omitempty"`
+
+	// DefaultRelabelings controls whether the platform's own relabeling rules --
+	// the cluster label, the role-derived target labels, and the namespace `keep`
+	// that confines a namespaced MonitoringTarget to its own namespace -- are
+	// emitted. Unset means true.
+	//
+	// Setting it to false suppresses the namespace `keep` as well, so the caller
+	// becomes responsible for scoping; service discovery scoping is never
+	// affected.
+	DefaultRelabelings *bool `json:"defaultRelabelings,omitempty"`
+
+	// EnableCompression controls whether Prometheus requests gzip-compressed
+	// scrape responses. Defaults to false.
+	//
+	// Prometheus' own default is true, so set this to true when migrating a
+	// legacy ConfigMap-based scrape job that relied on that default.
+	EnableCompression *bool `json:"enableCompression,omitempty"`
+}
+
+// MonitoringTargetStaticConfig defines a group of statically addressed scrape
+// targets, mirroring Prometheus' static_configs.
+type MonitoringTargetStaticConfig struct {
+	// Targets to scrape, as `host:port` strings.
+	Targets []string `json:"targets,omitempty"`
+
+	// Labels applied to every target in this group.
+	Labels map[string]string `json:"labels,omitempty"`
+}
+
+// MonitoringTargetSelectorConfig restricts what Kubernetes service discovery
+// returns, mirroring Prometheus' kubernetes_sd_config `selectors`. Unlike
+// `spec.selector`, which filters after discovery via relabeling, these are
+// pushed down to the API server.
+type MonitoringTargetSelectorConfig struct {
+	// Role of the objects this selector applies to. Required.
+	// +kubebuilder:validation:Required
+	Role ScrapeRole `json:"role"`
+
+	// Label selector, for example `k8s-app=ais`.
+	Label string `json:"label,omitempty"`
+
+	// Field selector, for example `metadata.namespace=obs-system`.
+	Field string `json:"field,omitempty"`
+}
+
+// MonitoringTargetRelabelConfig defines pre-scrape target relabeling rules.
+type MonitoringTargetRelabelConfig struct {
+	// SourceLabels selects values from existing metadata labels.
+	SourceLabels []string `json:"sourceLabels,omitempty"`
+
+	// Separator placed between concatenated source label values.
+	Separator string `json:"separator,omitempty"`
+
+	// Regex against which the concatenated values are matched.
+	Regex string `json:"regex,omitempty"`
+
+	// Modulus to take of the hash of concatenated values.
+	Modulus uint64 `json:"modulus,omitempty"`
+
+	// TargetLabel to which the resulting value is written in a replace action.
+	TargetLabel string `json:"targetLabel,omitempty"`
+
+	// Replacement value used if the regex matches.
+	Replacement string `json:"replacement,omitempty"`
+
+	// Action to perform: replace, keep, drop, hashmod, labelmap, labeldrop,
+	// labelkeep, lowercase, uppercase, keepequal or dropequal. An omitted action
+	// is replace.
+	// +kubebuilder:validation:Enum=replace;keep;drop;hashmod;labelmap;labeldrop;labelkeep;lowercase;uppercase;keepequal;dropequal
+	Action string `json:"action,omitempty"`
+}
+
+// MonitoringTargetTLSConfig defines TLS client configuration for scraping.
+type MonitoringTargetTLSConfig struct {
+	// Text of the CA cert.
+	CA string `json:"ca,omitempty"`
+
+	// Path to CA certificate file.
+	CAFile string `json:"caFile,omitempty"`
+
+	// Text of client certificate.
+	Cert string `json:"cert,omitempty"`
+
+	// Path to client certificate file.
+	CertFile string `json:"certFile,omitempty"`
+
+	// Path to client private key file.
+	KeyFile string `json:"keyFile,omitempty"`
+
+	// ServerName used to verify the target hostname.
+	ServerName string `json:"serverName,omitempty"`
+
+	// InsecureSkipVerify disables TLS certificate verification.
+	InsecureSkipVerify bool `json:"insecureSkipVerify,omitempty"`
+}
+
+// MonitoringTargetAuthorization defines HTTP Authorization credentials.
+type MonitoringTargetAuthorization struct {
+	// Type of authorization (e.g. Bearer). Defaults to Bearer.
+	// +kubebuilder:default:=Bearer
+	Type string `json:"type,omitempty"`
+
+	// Inline credentials are not supported and are rejected. Set credentialsFile
+	// instead.
+	// +kubebuilder:validation:MaxLength=0
+	Credentials string `json:"credentials,omitempty"`
+
+	// File path from which credentials will be read dynamically by Prometheus.
+	CredentialsFile string `json:"credentialsFile,omitempty"`
 }
 
 // Defines the observed state of the `MonitoringTarget` object.

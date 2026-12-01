@@ -26,6 +26,9 @@ const VMBackupPlanTemplateAnnotation = "virtualmachine.gdc.goog/vmbp-template"
 // underlying `BackupPlan` resource and `ProtectedApplication` to perform backups.
 type VirtualMachineBackupPlanSpec struct {
 	// The `VirtualMachineBackupPlanTemplate` must live in the same `namespace` as this vm backup plan.
+	// Deprecated: this field is being deprecated. It continues to work until
+	// at least November 2, 2027. Set `backupConfig.backupRepository` directly
+	// instead.
 	// +optional
 	VirtualMachineBackupPlanTemplate string `json:"virtualMachineBackupPlanTemplate,omitempty"`
 	// Defines the configuration and scope of the backup.
@@ -37,8 +40,7 @@ type VirtualMachineBackupPlanSpec struct {
 	// +kubebuilder:default:={paused: true, cronSchedule: "0 * * * *"}
 	BackupSchedule *backupv1.Schedule `json:"backupSchedule"`
 	// The lifecycle of backups created under this plan.
-	// by default, backups can be deleted without any locking period
-	// by default, backups are not deleted by automatic schedule and retention policy can be modified
+	// By default, backups can be deleted without any locking period. By default, backups are not deleted by automatic schedule and retention policy can be modified.
 	// +optional
 	// +kubebuilder:default:={backupDeleteLockDays: 0, backupRetainDays: 0, locked: false}
 	RetentionPolicy *backupv1.RetentionPolicy `json:"retentionPolicy"`
@@ -56,7 +58,9 @@ type VirtualMachineBackupPlanSpec struct {
 // and volume backup strategy.
 type VirtualMachineBackupConfig struct {
 	// Identifies the secondary storage location for this `VirtualMachineBackupPlan`.
-	// This field is meant for internal use only. Provide Backup repository only through VirtualMachineBackupPlanTemplate
+	// The name of a cluster-scoped `BackupRepository` resource. This field is
+	// required unless the deprecated `virtualMachineBackupPlanTemplate` field
+	// is set, in which case the repository is resolved from the template.
 	// +optional
 	BackupRepository string `json:"backupRepository"`
 	// Specifies the resource(s) covered by this `VirtualMachineBackupPlan`.
@@ -105,6 +109,9 @@ type VirtualMachineBackupPlanStatus struct {
 	// The timestamp of last reconciliation of this resource.
 	// +optional
 	LastReconcileTime metav1.Time `json:"lastReconcileTime,omitempty"`
+	// The state of the most recently executed backup.
+	// +optional
+	LastBackupState string `json:"lastBackupState,omitempty"`
 	// ErrorMessage holds the error message that occurred during the last reconciliation attempt.
 	// This field is optional and will only be populated if an error occurred.
 	// +optional

@@ -113,7 +113,6 @@ const (
 	TaskTypeImageCatalog = "image-catalog"
 
 	// Image names in InstanceSpec.Images
-	// TODO(b/290761374): renaming the image keys
 	ImageMonitor    = "monitoring"
 	ImageLogging    = "logging"
 	ImageLogrotate  = "logrotate"
@@ -154,7 +153,6 @@ type InstanceComponentSpec struct {
 	// for images used by this component.
 	// +optional
 	// +kubebuilder:validation:Enum=Debian;UBI9
-	// nullon(dbs-fleet,dbs-local)
 	OSType ImageOSType `json:"osType,omitempty"`
 
 	// Start time of the upgrade
@@ -169,17 +167,14 @@ type InstanceComponentSpec struct {
 type InstanceSpec struct {
 	// Version of a database.
 	// +required
-	// nullon(samwise-fleet,samwise-local)
 	Version string `json:"version,omitempty"`
 
 	// Deprecated: Replacement images for the database instance.
 	//
-	// nullon(samwise-fleet,samwise-local)
 	// +optional
 	Images map[string]string `json:"images,omitempty"`
 
 	// Port is the port number that the database is listening on.
-	// nullon(dbs-fleet,dbs-local)
 	// +optional
 	// +kubebuilder:validation:Minimum=1024
 	// +kubebuilder:validation:Maximum=65535
@@ -241,7 +236,6 @@ type InstanceSpec struct {
 	AdminUser *AdminUserSpec `json:"adminUser,omitempty"`
 
 	// SystemUserPasswordRefs is a list of system users and the corresponding secrets containing the password for those accounts
-	// nullon(dbs-fleet,dbs-local)
 	// +optional
 	SystemUserPasswordRefs map[string]string `json:"systemUserPasswordRefs,omitempty"`
 
@@ -268,7 +262,6 @@ type InstanceSpec struct {
 
 	// Replication configures replication connections to other db instances
 	//
-	// nullon(samwise-fleet)
 	// +optional
 	Replication *ReplicationSpec `json:"replication,omitempty"`
 
@@ -303,7 +296,6 @@ type SchedulingConfig struct {
 	// +optional
 	Tolerations []corev1.Toleration `json:"tolerations,omitempty"`
 	// TopologySpreadConstraints describes how to spread pods across topology domains.
-	// nullon(dbs-fleet)
 	// +optional
 	TopologySpreadConstraints []corev1.TopologySpreadConstraint `json:"topologySpreadConstraints,omitempty"`
 }
@@ -340,26 +332,22 @@ type TLSSpec struct {
 	// DataPlaneCertIssuer refers to the issuer representing the CA that will sign
 	// data plane certificates, like for the database server. This field is
 	// mutually exclusive with the `tls.certSecret` field.
-	// nullon(dbs-fleet,dbs-local)
 	DataPlaneCertIssuer *IssuerReference `json:"dataPlaneCertIssuer,omitempty"`
 
 	// ControlPlaneAgentsCertIssuer refers to the issuer representing the CA that will
 	// sign certificates for control plane agent components.
-	// nullon(dbs-fleet,dbs-local)
 	ControlPlaneAgentsCertIssuer *IssuerReference `json:"controlPlaneAgentsCertIssuer,omitempty"`
 
 	// DataPlaneCertRequest contains attributes for data plane certificates.
 	// This includes certificates for the database server, pgBackRest server, and
 	// pgBouncer auth query client. Updating these fields after initial creation
 	// will result in certificate rotation.
-	// nullon(dbs-fleet,dbs-local)
 	DataPlaneCertRequest *DataPlaneCertificateRequest `json:"dataPlaneCertRequest,omitempty"`
 
 	// ControlPlaneAgentsCertRequest contains attributes for control plane agent
 	// certificates. This includes certificates for internal components that
 	// communicate securely with the Operator. Updating these fields after initial
 	// creation will result in certificate rotation.
-	// nullon(dbs-fleet,dbs-local)
 	ControlPlaneAgentsCertRequest *CertificateRequest `json:"controlPlaneAgentsCertRequest,omitempty"`
 }
 
@@ -377,12 +365,10 @@ type TLSStatus struct {
 
 	// ControlPlaneAgentsCertIssuer refers to the issuer that was used to sign
 	// certificates for control plane agent components.
-	// nullon(dbs-fleet,dbs-local)
 	ControlPlaneAgentsCertIssuer *IssuerReference `json:"controlPlaneAgentsCertIssuer,omitempty"`
 
 	// ControlPlaneAgentsCertRequest refers to the certificate request fields that
 	// were used to provision certificates for control plane agent components.
-	// nullon(dbs-fleet,dbs-local)
 	ControlPlaneAgentsCertRequest *CertificateRequest `json:"controlPlaneAgentsCertRequest,omitempty"`
 }
 
@@ -406,6 +392,11 @@ type PasswordRef struct {
 	// +optional
 	PasswordKey string `json:"passwordKey,omitempty"`
 }
+
+const (
+	// LivenessProbeDisabled indicates that the liveness probe is disabled.
+	LivenessProbeDisabled = "Disabled"
+)
 
 // AvailabilityOptions contains customization options for instance-level HA features
 type AvailabilityOptions struct {
@@ -521,7 +512,6 @@ type InstanceComponentStatus struct {
 	// for images used by this component.
 	// +optional
 	// +kubebuilder:validation:Enum=Debian;UBI9
-	// nullon(dbs-fleet,dbs-local)
 	OSType ImageOSType `json:"osType,omitempty"`
 
 	// Start time of the upgrade
@@ -596,7 +586,6 @@ type InstanceStatus struct {
 
 	// WalArchiveSetting represents the current wal archive settings.
 	// +optional
-	// nullon(dbs-fleet,dbs-local)
 	WalArchiveSetting *WalArchiveStatus `json:"walArchiveSetting,omitempty"`
 
 	// AdminUser represents the status of database admin user.
@@ -605,7 +594,6 @@ type InstanceStatus struct {
 
 	// AlloyDbAdminUser represents the status of database admin user.
 	// +optional
-	// nullon(dbs-fleet,dbs-local)
 	AlloyDbAdminUser *AdminUserStatus `json:"alloyDbAdminUser,omitempty"`
 
 	// TLS is the current server certificate configuration for the instance.
@@ -634,12 +622,10 @@ type Resource struct {
 
 	// Priority of the database process. Range is -20 to 19.
 	// Lower value indicates higher priority.
-	// nullon(dbs-fleet,dbs-local,samwise-fleet,samwise-local)
 	// +optional
 	Priority *int32 `json:"priority,omitempty"`
 
 	// The machine type of the VM that database container runs on.
-	// nullon(samwise-fleet,samwise-local)
 	// +optional
 	MachineType string `json:"machineType,omitempty"`
 
@@ -652,7 +638,6 @@ type Resource struct {
 	// Setting cpu and/or memory limit to 0 leaves cpu and/or memory limit unset on the database container.
 	// Learn more about not setting memory limit at https://kubernetes.io/docs/tasks/configure-pod-container/assign-memory-resource/#if-you-do-not-specify-a-memory-limit.
 	// +optional
-	// nullon(dbs-fleet,dbs-local)
 	Limits *ResourceList `json:"limits,omitempty"`
 }
 

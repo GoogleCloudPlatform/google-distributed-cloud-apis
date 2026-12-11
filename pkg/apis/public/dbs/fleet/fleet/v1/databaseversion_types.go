@@ -12,9 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-/*
-Copyright 2022.
-*/
 package v1
 
 import (
@@ -49,7 +46,6 @@ var AllEngineTypes = []EngineType{PostgreSQL, Oracle, AlloyDBOmni}
 
 const (
 	PostgreSQL EngineType = "PostgreSQL"
-	// TODO(b/290635347): remove PostgreSQLShort if postgresql totally replaces postgres in the code base
 	PostgreSQLShort EngineType = "Postgres"
 	Oracle          EngineType = "Oracle"
 	AlloyDBOmni     EngineType = "AlloyDBOmni"
@@ -94,6 +90,10 @@ type DatabaseVersionStatus struct {
 // +kubebuilder:subresource:status
 // +kubebuilder:storageversion
 // +kubebuilder:resource:scope=Cluster
+// +gdcloud:manifest:relevant=true,oc=dbs,component=database,entities="engine",skipcodegen=true
+// +gdcloud:manifest:verbs=list
+// +gdcloud:manifest:rbac="list:organization-db-admin"
+// +gdcloud:manifest:rbac="list:organization-db-viewer"
 
 // DatabaseVersion is the Schema for the databaseversion API
 type DatabaseVersion struct {

@@ -35,12 +35,13 @@ type RestoreStatus struct {
 	eerestoreapi.RestoreStatus `json:",inline"`
 }
 
-//+kubebuilder:object:root=true
-//+kubebuilder:subresource:status
+// +kubebuilder:object:root=true
+// +kubebuilder:subresource:status
 // +kubebuilder:storageversion
 // +kubebuilder:printcolumn:JSONPath=".status.phase",name="Phase",type="string"
 // +kubebuilder:printcolumn:name="CompleteTime",type="string",JSONPath=".status.completeTime"
 // +kubebuilder:printcolumn:name="RestoredPointInTime",type="string",JSONPath=".status.restoredPointInTime"
+// +gdcloud:manifest:relevant=false,oc=dbs
 
 // Restore is the Schema for the restores API
 type Restore struct {

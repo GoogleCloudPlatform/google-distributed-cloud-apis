@@ -24,6 +24,7 @@ import (
 // +kubebuilder:object:root=true
 // +kubebuilder:storageversion
 // +kubebuilder:subresource:status
+// +gdcloud:manifest:relevant=false,oc=rm
 
 // Represents a replicated TagValue resource that will be synced to a
 // particular zonal API server.

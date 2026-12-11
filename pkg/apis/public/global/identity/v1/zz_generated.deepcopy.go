@@ -140,7 +140,7 @@ func (in *CustomRoleReplicaList) DeepCopyInto(out *CustomRoleReplicaList) {
 	in.ListMeta.DeepCopyInto(&out.ListMeta)
 	if in.Items != nil {
 		in, out := &in.Items, &out.Items
-		*out = make([]CustomRole, len(*in))
+		*out = make([]CustomRoleReplica, len(*in))
 		for i := range *in {
 			(*in)[i].DeepCopyInto(&(*out)[i])
 		}

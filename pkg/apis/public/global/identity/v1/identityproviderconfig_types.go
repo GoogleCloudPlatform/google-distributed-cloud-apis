@@ -23,6 +23,11 @@ import (
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
+// +gdcloud:manifest:relevant=true,oc=iam,component=iam,entities="identity-provider-configs"
+// +gdcloud:manifest:verbs=create;delete;describe;list
+// +gdcloud:manifest:rbac="create,delete,describe,list:organization-iam-admin,idp-federation-admin"
+// +gdcloud:manifest:rbac="describe,list:idp-federation-viewer"
+// +gdcloud:manifest:skipcodegen=true
 
 // Represents a configuration for an identity provider that supports OIDC or SAML.
 // +genclient

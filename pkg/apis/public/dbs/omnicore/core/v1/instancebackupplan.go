@@ -60,7 +60,6 @@ type InstanceBackupPlanSpec struct {
 
 	// BackupRepository is the name of the GDCH Backup BackupRepository resource identifying the secondary storage for this `InstanceBackupPlan`.
 	// If not provided, the default "dbs-backup-repository" will be used.
-	// nullon(samwise-fleet,samwise-local)
 	// +optional
 	BackupRepository string `json:"backupRepository,omitempty"`
 
@@ -74,7 +73,6 @@ type InstanceBackupPlanSpec struct {
 
 	// A flag to indicate whether logs replication is enabled to support point-in-time recovery.
 	// Default to False.
-	// nullon(samwise-fleet,samwise-local)
 	// +optional
 	// +kubebuilder:default:=false
 	PITREnabled bool `json:"PITREnabled"`
@@ -83,7 +81,6 @@ type InstanceBackupPlanSpec struct {
 	// If set to true, the service will passively import the existing platform backup resources
 	// but will not creating new ones.
 	// Default to False
-	// nullon(samwise-fleet,samwise-local)
 	// +optional
 	// +kubebuilder:default:=false
 	ImportMode bool `json:"importMode"`

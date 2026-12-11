@@ -12,10 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-/*
-Copyright 2022.
-*/
-
 package v1
 
 import (
@@ -26,6 +22,7 @@ import (
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
 // +kubebuilder:resource:scope=Namespaced
+// +gdcloud:manifest:relevant=false,oc=dbs
 
 // ControlPlaneAgentsVersion specifies the new image path for each control plane agent component
 // during the DBC provisioning and upgrade.

@@ -101,6 +101,11 @@ type GlobalBucketPolicy struct {
 	// Policy for custom lifecycle policy user set on the bucket.
 	// LifecyclePolicy can always be added, modified, removed later after the bucket is created.
 	LifecyclePolicy *LifecyclePolicy `json:"lifecyclePolicy,omitempty"`
+	// DefaultVersioning dictates whether default object versioning is active on the bucket.
+	// Cannot be set to Disabled or Suspended for dual-zone buckets or when LockingPolicy is specified.
+	// +optional
+	// +kubebuilder:validation:Enum=Enabled;Suspended;Disabled
+	DefaultVersioning *string `json:"defaultVersioning,omitempty"`
 }
 
 // +kubebuilder:object:root=true

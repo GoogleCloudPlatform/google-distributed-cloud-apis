@@ -38,11 +38,12 @@ type BackupStatus struct {
 	eebackupapi.BackupStatus `json:",inline"`
 }
 
-//+kubebuilder:object:root=true
-//+kubebuilder:subresource:status
+// +kubebuilder:object:root=true
+// +kubebuilder:subresource:status
 // +kubebuilder:storageversion
-//+kubebuilder:printcolumn:name="Phase",type="string",JSONPath=".status.phase"
-//+kubebuilder:printcolumn:name="CompleteTime",type="string",JSONPath=".status.completeTime"
+// +kubebuilder:printcolumn:name="Phase",type="string",JSONPath=".status.phase"
+// +kubebuilder:printcolumn:name="CompleteTime",type="string",JSONPath=".status.completeTime"
+// +gdcloud:manifest:relevant=false,oc=dbs
 
 // Backup is the Schema for the backups API
 type Backup struct {

@@ -46,6 +46,7 @@ type ImportStatus struct {
 // +kubebuilder:printcolumn:JSONPath=".spec.databaseName",name="Database Name",type="string"
 // +kubebuilder:printcolumn:JSONPath=".spec.dumpStorage.type",name="ObjectStore",type="string"
 // +kubebuilder:printcolumn:JSONPath=`.status.phase`,name="Phase",type="string"
+// +gdcloud:manifest:relevant=false,oc=dbs
 
 // Import is the Schema for the import API.
 type Import struct {

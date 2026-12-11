@@ -26,6 +26,7 @@ import (
 // +kubebuilder:printcolumn:name="Cluster",type="string",JSONPath=".metadata.labels['networking\\.private\\.gdc\\.goog/cluster-name']"
 // +kubebuilder:printcolumn:name="Namespace",type="string",JSONPath=".metadata.labels['networking\\.private\\.gdc\\.goog/service-namespace']"
 // +kubebuilder:printcolumn:name="Service",type="string",JSONPath=".metadata.labels['networking\\.private\\.gdc\\.goog/service-name']"
+// +gdcloud:manifest:relevant=false,oc=unet
 
 // Detailed health status for a group of endpoints belonging to a Backend.
 type BackendEndpointHealthSet struct {

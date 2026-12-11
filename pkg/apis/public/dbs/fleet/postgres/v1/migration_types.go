@@ -36,6 +36,7 @@ type MigrationStatus struct {
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
 // +kubebuilder:storageversion
+// +gdcloud:manifest:relevant=false,oc=dbs
 // Migration is the Schema for the migration API.
 type Migration struct {
 	metav1.TypeMeta   `json:",inline"`

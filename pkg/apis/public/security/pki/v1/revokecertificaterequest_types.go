@@ -25,11 +25,9 @@ import (
 // +kubebuilder:printcolumn:name="Ready",type="string",JSONPath=".status.conditions[?(@.type=='Ready')].status"
 // +kubebuilder:printcolumn:name="Reason",type="string",JSONPath=".status.conditions[?(@.type=='Ready')].reason"
 // +kubebuilder:printcolumn:name="Age",type="date",JSONPath=".metadata.creationTimestamp"
-// +gdcloud:manifest:relevant=true,oc=platauth,component=pki,entities="revoke-certificate-requests"
-// +gdcloud:manifest:verbs=create;delete;describe;list;update
-// +gdcloud:manifest:rbac="create,describe,list,update,delete:certificate-authority-service-operation-manager,certificate-authority-service-admin"
-// +gdcloud:manifest:rbac="describe,list:certificate-authority-service-viewer"
-// +gdcloud:manifest:skipcodegen=true
+// +gdcloud:manifest:relevant=true,oc=platauth,component=pki,entities="certificate-requests"
+// +gdcloud:manifest:verbs=revoke
+// +gdcloud:manifest:rbac="revoke:certificate-authority-service-operation-manager;certificate-authority-service-admin"
 // RevokeCertificateRequest defines a request to revoke a certificate.
 type RevokeCertificateRequest struct {
 	metav1.TypeMeta   `json:",inline"`

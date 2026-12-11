@@ -27,10 +27,10 @@ import (
 // +kubebuilder:resource:shortName=onp
 // Defines the Schema for the `OrganizationNetworkPolicy` API.
 // +genclient
-// +gdcloud:manifest:relevant=true,oc=unet,component=networking,entities="organization-network-policies"
-// +gdcloud:manifest:verbs=create;delete;describe;update
-// +gdcloud:manifest:rbac="create,delete,describe,update:org-network-policy-admin"
-// +gdcloud:manifest:skipcodegen=true
+// +gdcloud:manifest:relevant=true,oc=unet,component=network,entities="organization-network-policies"
+// +gdcloud:manifest:verbs=create;delete;describe;list;update
+// +gdcloud:manifest:rbac="create,delete,update:org-network-policy-admin"
+// +gdcloud:manifest:rbac="describe,list:org-network-policy-viewer;org-network-policy-admin"
 type OrganizationNetworkPolicy struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`

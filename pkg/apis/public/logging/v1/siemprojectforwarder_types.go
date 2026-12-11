@@ -121,7 +121,6 @@ type SIEMProjectForwarderStatus struct {
 // +kubebuilder:object:root=true
 // +kubebuilder:storageversion
 // +kubebuilder:subresource:status
-// +gdcloud:manifest:relevant=false,oc=log
 // Defines the Schema for the siemprojectforwarders API.
 // +genclient
 // +gdcloud:manifest:relevant=true,oc=log,component=logging,entities="siem-project-forwarders"

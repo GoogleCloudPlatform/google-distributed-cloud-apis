@@ -22,6 +22,7 @@ type ProjectServiceAccountKeyAlgorithm string
 
 const (
 	ES256 ProjectServiceAccountKeyAlgorithm = "ES256"
+	ES384 ProjectServiceAccountKeyAlgorithm = "ES384"
 )
 
 // Defines the desired state of the `ProjectServiceAccount` resource.

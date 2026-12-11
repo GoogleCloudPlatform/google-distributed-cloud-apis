@@ -33,6 +33,11 @@ import (
 //
 // +kubebuilder:printcolumn:name="BackendService",type="string",JSONPath=".spec.backendServiceRef.name"
 // +kubebuilder:printcolumn:name="CIDR",type="string",JSONPath=".metadata.annotations['networking\\.gke\\.io/forwardingRuleCIDR']"
+// +gdcloud:manifest:relevant=true,oc=unet,component=compute,entities="forwarding-rules"
+// +gdcloud:manifest:verbs=create;delete;describe;list;update
+// +gdcloud:manifest:rbac="create,delete,describe,list,update:internal-load-balancer-admin,load-balancer-admin"
+// +gdcloud:manifest:rbac="describe,list:internal-load-balancer-viewer"
+// +gdcloud:manifest:skipcodegen=true
 type ForwardingRuleInternal struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`

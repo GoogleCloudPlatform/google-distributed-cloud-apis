@@ -23,6 +23,7 @@ import (
 // +kubebuilder:resource:scope=Namespaced,shortName="vf"
 // +kubebuilder:printcolumn:name="VRR Ref",type="string",JSONPath=".spec.volumeReplicationRelationshipRef",description="The VRR reference"
 // +kubebuilder:printcolumn:name="State",type="string",JSONPath=".status.state",description="The state of the VolumeFailover"
+// +gdcloud:manifest:relevant=false,oc=frepl
 
 // Defines the Schema for the 'VolumeFailover' API.
 // +genclient

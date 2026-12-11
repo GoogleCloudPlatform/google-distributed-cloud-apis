@@ -12,22 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-/*
-Copyright 2021.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-*/
-
 package v1
 
 import (
@@ -130,7 +114,7 @@ type BackupRepositoryStatus struct {
 	// +kubebuilder:default:=false
 	InitialImportDone bool `json:"initialImportDone" reflect:"unexport"`
 	// Conditions represents the observations of this backup repository's current state.
-	// Known condition types: Ready.
+	// Known condition types: Ready, Ownership, Provisioning.
 	Conditions []metav1.Condition `json:"conditions,omitempty" patchStrategy:"merge" patchMergeKey:"type" reflect:"unexport"`
 }
 
@@ -145,13 +129,18 @@ const (
 )
 
 const (
-	BackupRepositoryConditionReady     = "Ready"
-	BackupRepositoryConditionOwnership = "Ownership"
+	BackupRepositoryConditionReady        = "Ready"
+	BackupRepositoryConditionOwnership    = "Ownership"
+	BackupRepositoryConditionProvisioning = "Provisioning"
 )
 
 const (
 	ReasonReady                     = "Ready"
 	ReasonNotReady                  = "NotReady"
+	ReasonProvisioning              = "Provisioning"
+	ReasonProvisioned               = "Provisioned"
+	ReasonPendingCreateLabelExists  = "PendingCreateLabelExists"
+	ReasonRepositoryReady           = "RepositoryReady"
 	ReasonOwnershipVerified         = "OwnershipVerified"
 	ReasonOwnershipClaimed          = "OwnershipClaimed"
 	ReasonOwnershipLost             = "OwnershipLost"
@@ -160,6 +149,21 @@ const (
 	ReasonOwnershipRelinquished     = "OwnershipRelinquished"
 	ReasonOwnershipRelinquishFailed = "OwnershipRelinquishFailed"
 	ReasonOwnershipNotClaimed       = "OwnershipNotClaimed"
+
+	// MessageBackupRepositoryReconciled is the Ready=True condition message
+	// written by BackupRepositoryReconciler.
+	MessageBackupRepositoryReconciled = "Backup Repository reconciled successfully"
+	// MessageSentinelFileOwned is the Ownership=True condition message written
+	// by BackupRepositoryReconciler.
+	MessageSentinelFileOwned = "Sentinel file owned"
+	// MessageRepositoryReadOnlyNoOwnership is the Ownership=False condition
+	// message written by BackupRepositoryReconciler for ReadOnly repositories.
+	MessageRepositoryReadOnlyNoOwnership = "Repository is in ReadOnly mode and does not claim ownership"
+
+	// ErrorCodeRepositoryReconcileFailed is the ErrorStatus code written by
+	// BackupRepositoryReconciler and BackupRepositoryAutoProvisionReconciler on
+	// reconciliation failure.
+	ErrorCodeRepositoryReconcileFailed = "BACK0003"
 )
 
 // The policy that determines whether this backup repository is read-only or read-write.
@@ -190,9 +194,11 @@ const (
 // +kubebuilder:printcolumn:name="Type",type="string",JSONPath=".spec.type"
 // +kubebuilder:printcolumn:name="Policy",type="string",JSONPath=".spec.importPolicy"
 // +kubebuilder:printcolumn:name="Error",type="string",JSONPath=".status.reconciliationError"
-// +gdcloud:manifest:relevant=false,oc=back
 // +genclient
 // +genclient:nonNamespaced
+// +gdcloud:manifest:relevant=true,oc=back,component=backup,entities="repositories"
+// +gdcloud:manifest:verbs=create;describe;list;delete;update
+// +gdcloud:manifest:rbac="create,describe,list,delete,update:backup-repo-admin"
 // Defines the schema for the `BackupRepository` API.
 type BackupRepository struct {
 	metav1.TypeMeta   `json:",inline"`
@@ -220,13 +226,18 @@ func init() {
 	SchemeBuilder.Register(&BackupRepository{}, &BackupRepositoryList{})
 }
 
-// Custom error BackupRepositoryNotFoundError is returned when a backup repository is not found.
+// Custom error BackupRepositoryNotFoundError is returned when a backup repository cannot be
+// read. ErrorStatus is the API status of the failed read, which is not always NotFound.
 type BackupRepositoryNotFoundError struct {
 	Name        string
 	ErrorStatus metav1.Status
 }
 
 func (e BackupRepositoryNotFoundError) Error() string {
+	status := &errors.StatusError{ErrStatus: e.ErrorStatus}
+	if (e.ErrorStatus.Code != 0 || e.ErrorStatus.Reason != "") && !errors.IsNotFound(status) {
+		return fmt.Sprintf("backup repository %s could not be read: %s", e.Name, status.Error())
+	}
 	return fmt.Sprintf("backup repository not found: %s ", e.Name)
 }
 

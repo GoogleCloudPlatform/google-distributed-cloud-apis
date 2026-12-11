@@ -15,7 +15,11 @@
 package v1
 
 import (
+	"fmt"
+
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+
+	corev1alpha1 "github.com/googlecloudplatform/google-distributed-cloud-apis/pkg/apis/core/v1alpha1"
 )
 
 // +kubebuilder:object:root=true
@@ -88,7 +92,28 @@ const (
 	ReasonVMARRpcFailure                    = "RpcFailure"
 	ReasonVMARSyncFailed                    = "SyncFailed"
 	ReasonVMARAgentFailure                  = "AgentFailure"
+
+	// Applies to operations that exceed their expected duration. These are reported on
+	// ConditionTypeVMARSucceeded with metav1.ConditionUnknown, because the operation has not
+	// definitively failed; it is still being retried and may yet succeed.
+	ReasonVMARCreationUnusuallyDelayed = "CreationUnusuallyDelayed"
+	ReasonVMARDeletionUnusuallyDelayed = "DeletionUnusuallyDelayed"
 )
+
+// VirtualMachineAccessRequestTransitionKey represents a transition key for VirtualMachineAccessRequest,
+// which is typically formatted as conditionType/conditionReason or state.
+type VirtualMachineAccessRequestTransitionKey string
+
+// VirtualMachineAccessRequestTransitionTime represents a transition time with a key.
+type VirtualMachineAccessRequestTransitionTime struct {
+	// Transition is the transition key.
+	// +kubebuilder:validation:Required
+	Transition VirtualMachineAccessRequestTransitionKey `json:"transition"`
+
+	// Time is the last transition time.
+	// +kubebuilder:validation:Required
+	Time metav1.MicroTime `json:"time"`
+}
 
 // Describes the status of the VirtualMachineAccessRequest.
 type VirtualMachineAccessRequestStatus struct {
@@ -103,9 +128,18 @@ type VirtualMachineAccessRequestStatus struct {
 	// Details of observed state.
 	// +optional
 	Conditions []metav1.Condition `json:"conditions,omitempty"`
+	// Last transition time of each transition.
+	// +optional
+	// +listType=map
+	// +listMapKey=transition
+	TransitionTime []VirtualMachineAccessRequestTransitionTime `json:"transitionTime,omitempty"`
 	// A list of any errors that occurred during the reconciliation of this resource.
 	// +optional
+	// Deprecated: Errors is deprecated. Please use ErrorStatus instead.
 	Errors []VMMError `json:"errors,omitempty"`
+	// ErrorStatus contains any errors that occurred during the reconciliation of this resource.
+	// +optional
+	ErrorStatus *corev1alpha1.ErrorStatus `json:"errorStatus,omitempty"`
 }
 
 // +kubebuilder:object:root=true
@@ -118,4 +152,33 @@ type VirtualMachineAccessRequestList struct {
 
 func init() {
 	SchemeBuilder.Register(&VirtualMachineAccessRequest{}, &VirtualMachineAccessRequestList{})
+}
+
+// VirtualMachineAccessRequestConditionTransitionKey returns a transition key formatted as conditionType/conditionReason.
+func VirtualMachineAccessRequestConditionTransitionKey(conditionType, conditionReason string) VirtualMachineAccessRequestTransitionKey {
+	return VirtualMachineAccessRequestTransitionKey(fmt.Sprintf("%s/%s", conditionType, conditionReason))
+}
+
+// GetTransitionTime returns the transition time for the specified key if present.
+func (s *VirtualMachineAccessRequestStatus) GetTransitionTime(key VirtualMachineAccessRequestTransitionKey) (metav1.MicroTime, bool) {
+	for _, t := range s.TransitionTime {
+		if t.Transition == key {
+			return t.Time, true
+		}
+	}
+	return metav1.MicroTime{}, false
+}
+
+// SetTransitionTime sets or updates the transition time for the specified key.
+func (s *VirtualMachineAccessRequestStatus) SetTransitionTime(key VirtualMachineAccessRequestTransitionKey, t metav1.MicroTime) {
+	for i, tt := range s.TransitionTime {
+		if tt.Transition == key {
+			s.TransitionTime[i].Time = t
+			return
+		}
+	}
+	s.TransitionTime = append(s.TransitionTime, VirtualMachineAccessRequestTransitionTime{
+		Transition: key,
+		Time:       t,
+	})
 }

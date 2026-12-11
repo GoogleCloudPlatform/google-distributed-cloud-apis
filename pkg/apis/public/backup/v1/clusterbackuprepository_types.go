@@ -91,11 +91,16 @@ type ClusterBackupRepositoryStatus struct {
 // +kubebuilder:printcolumn:name="Type",type="string",JSONPath=".spec.type"
 // +kubebuilder:printcolumn:name="Policy",type="string",JSONPath=".spec.importPolicy"
 // +kubebuilder:printcolumn:name="Error",type="string",JSONPath=".status.reconciliationError"
+// +kubebuilder:deprecatedversion:warning="backup.gdc.goog/v1 ClusterBackupRepository is being deprecated; it continues to work until at least November 2, 2027, after which new resources might no longer be accepted. Use BackupRepository instead."
 
 // +genclient
 // +genclient:nonNamespaced
 // +gdcloud:manifest:relevant=false,oc=back
 // Defines the schema for the `ClusterBackupRepository` API.
+//
+// Deprecated: `ClusterBackupRepository` is being deprecated. It continues to
+// work until at least November 2, 2027; after that, new resources might no longer
+// be accepted. Use `BackupRepository` instead.
 type ClusterBackupRepository struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`

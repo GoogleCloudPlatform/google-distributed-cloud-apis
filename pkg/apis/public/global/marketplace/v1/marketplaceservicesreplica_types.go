@@ -28,6 +28,7 @@ import (
 // +kubebuilder:object:root=true
 // +kubebuilder:storageversion
 // +kubebuilder:subresource:status
+// +gdcloud:manifest:relevant=false,oc=mkt
 // Represents a description of a Marketplace service.
 type ServiceDescriptionReplica struct {
 	metav1.TypeMeta   `json:",inline"`
@@ -43,6 +44,7 @@ type ServiceDescriptionReplica struct {
 // +kubebuilder:subresource:status
 // +kubebuilder:printcolumn:name="Age",type="date",JSONPath=".metadata.creationTimestamp"
 // +kubebuilder:printcolumn:name="Version",type=string,JSONPath=`.spec.version`
+// +gdcloud:manifest:relevant=false,oc=mkt
 // Represents a single version of a Marketplace service.
 type ServiceVersionReplica struct {
 	metav1.TypeMeta   `json:",inline"`
@@ -56,6 +58,7 @@ type ServiceVersionReplica struct {
 // +kubebuilder:object:root=true
 // +kubebuilder:storageversion
 // +kubebuilder:subresource:status
+// +gdcloud:manifest:relevant=false,oc=mkt
 // Represents a single group of Marketplace services.
 type ServiceCatalogReplica struct {
 	metav1.TypeMeta   `json:",inline"`
@@ -69,6 +72,7 @@ type ServiceCatalogReplica struct {
 // +kubebuilder:object:root=true
 // +kubebuilder:storageversion
 // +kubebuilder:subresource:status
+// +gdcloud:manifest:relevant=false,oc=mkt
 // Represents a ServiceCatalog to Project mapping relations.
 type ServiceCatalogBindingReplica struct {
 	metav1.TypeMeta   `json:",inline"`

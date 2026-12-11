@@ -37,6 +37,7 @@ type InstanceBackupStatus struct {
 // +kubebuilder:storageversion
 // +kubebuilder:printcolumn:JSONPath=".status.phase",name="Phase",type="string"
 // +kubebuilder:printcolumn:JSONPath=".status.completeTime",name="CompleteTime",type="string"
+// +gdcloud:manifest:relevant=false,oc=dbs
 
 // InstanceBackup is the Schema for the InstanceBackup API
 type InstanceBackup struct {

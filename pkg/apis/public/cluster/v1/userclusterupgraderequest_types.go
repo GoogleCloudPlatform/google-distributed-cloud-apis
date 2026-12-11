@@ -26,6 +26,9 @@ import (
 // +kubebuilder:subresource:status
 // +kubebuilder:printcolumn:name="Target Version",type="string",JSONPath=".spec.targetVersion"
 // +kubebuilder:printcolumn:name="Succeeded",type="string",JSONPath=".status.conditions[?(@.type==\"Succeeded\")].status"
+// +gdcloud:manifest:relevant=true,oc=uporc,component=container,entities="clusters",skipcodegen=true
+// +gdcloud:manifest:verbs=upgrade;monitor-upgrade
+// +gdcloud:manifest:rbac="upgrade,monitor-upgrade:user-cluster-admin,standard-cluster-admin"
 
 // Represents the configuration of a user cluster upgrade request, such as the
 // cluster reference and the target Kubernetes version.

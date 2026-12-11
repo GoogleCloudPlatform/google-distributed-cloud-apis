@@ -34,6 +34,9 @@ const (
 //+kubebuilder:printcolumn:JSONPath=`.status.state`,name="state",type="string"
 //+kubebuilder:printcolumn:JSONPath=".status.internal.phase",name="phase",type="string"
 //+kubebuilder:printcolumn:JSONPath=".spec.dbclusterRef",name="dbcluster",type="string"
+// +gdcloud:manifest:relevant=true,oc=dbs,component=database,entities="clusters",skipcodegen=true
+// +gdcloud:manifest:verbs=failover
+// +gdcloud:manifest:rbac="failover:organization-db-admin"
 
 // Failover represents the parameters and status of a single failover operation.
 type Failover struct {

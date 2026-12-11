@@ -109,7 +109,7 @@ type VMDisk struct {
 }
 
 // The various states a backup can be in.
-// +kubebuilder:validation:Enum=Initialized;InProgress;InTransfer;Succeeded;Failed;Deleting;DeleteFailed;Retry
+// +kubebuilder:validation:Enum=Initialized;InProgress;InTransfer;Succeeded;Failed;Deleting;DeleteFailed;Retry;Skipped
 type VMBackupJobState string
 
 const (
@@ -121,10 +121,26 @@ const (
 	VMBackupJobStateDeleting      VMBackupJobState = "Deleting"
 	VMBackupJobStateDeletedFailed VMBackupJobState = "DeleteFailed"
 	VMBackupJobStateRetry         VMBackupJobState = "Retry"
+	VMBackupJobStateSkipped       VMBackupJobState = "Skipped"
 )
 
 const (
+	// VMBackupJobFinalizerName is the finalizer added to VMBackupJob resources
+	// during deletion.
+	VMBackupJobFinalizerName = Group + "/vmbackupjob-finalizer"
+
 	VMBackupJobConditionSucceeded = "Succeeded"
+
+	// VMBackupJobReasonSucceeded is the Succeeded=True reason written when a
+	// VMBackupJob succeeds.
+	VMBackupJobReasonSucceeded = "Succeeded"
+	// VMBackupJobReasonFailed is the Succeeded=False reason written by
+	// VMBackupJobReconciler when a VMBackupJob fails.
+	VMBackupJobReasonFailed = "Failed"
+	// VMBackupJobReasonSkippedDueToAnotherBackupInProgress is the
+	// Succeeded=False reason written by VMBackupJobReconciler and
+	// BackupReconciler when a VMBackupJob is skipped.
+	VMBackupJobReasonSkippedDueToAnotherBackupInProgress = "SkippedDueToAnotherBackupInProgress"
 )
 
 // Defines the observed state of a backup.

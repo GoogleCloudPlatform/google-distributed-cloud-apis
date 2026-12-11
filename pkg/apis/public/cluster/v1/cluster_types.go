@@ -25,6 +25,11 @@ import (
 // +kubebuilder:object:root=true
 // +kubebuilder:storageversion
 // +kubebuilder:subresource:status
+// +gdcloud:manifest:relevant=true,oc=mks,multigroup=true
+// +gdcloud:manifest:entities="clusters",verbs=describe;list,skipcodegen=true
+// +gdcloud:manifest:rbac="describe,list:infra-mp-operator;user-cluster-debugger;external-load-balancer-debugger;internal-load-balancer-debugger;user-cluster-admin;standard-cluster-admin;unet-infra-mp-debugger;unet-infra-mp-monitor;user-cluster-viewer;standard-cluster-viewer"
+// +gdcloud:manifest:entities="clusters",verbs=create;delete;update
+// +gdcloud:manifest:rbac="create,delete,update:infra-mp-operator;user-cluster-debugger;external-load-balancer-debugger;internal-load-balancer-debugger;user-cluster-admin;standard-cluster-admin"
 
 // Specifies a GDC user cluster in an air-gapped configuration.
 // +kubebuilder:printcolumn:name="State",type="string",JSONPath=".status.clusterState",description="The current cluster state"
@@ -69,6 +74,8 @@ type ClusterSpec struct {
 	LoadBalancer *LoadBalancer `json:"loadBalancer,omitempty"`
 	// The list of node pools for the cluster worker nodes.
 	// Optional. Mutable.
+	// +listType=map
+	// +listMapKey=name
 	NodePools []*NodePool `json:"nodePools,omitempty"`
 	// The cluster level configuration for all node pools.
 	// Optional. Mutable.
@@ -167,7 +174,32 @@ type NodePool struct {
 	// If present, auto-scaling is enabled according to the specified min/max nodes.
 	// Optional. Mutable.
 	AutoScaling *AutoScaling `json:"autoScaling,omitempty"`
+	// VMAntiAffinity specifies how the nodes of this node pool are spread
+	// across physical hosts.
+	// `Required`: every node must be placed on a distinct physical host. Nodes
+	// that cannot be placed remain pending until a host becomes available.
+	// `Preferred`: nodes are spread across physical hosts on a best-effort basis.
+	// If omitted, `Preferred` is used.
+	// If `VMAntiAffinity` is changed, existing VMs are not moved automatically.
+	// The new policy will apply to new VMs or upon VM recreation.
+	// Optional. Mutable.
+	// +kubebuilder:validation:Optional
+	// +kubebuilder:validation:Enum=Preferred;Required
+	// +kubebuilder:default=Preferred
+	VMAntiAffinity VMAntiAffinityPolicy `json:"vmAntiAffinity,omitempty"`
 }
+
+// VMAntiAffinityPolicy specifies how nodes of a node pool are spread across
+// physical hosts.
+type VMAntiAffinityPolicy string
+
+const (
+	// VMAntiAffinityPreferred spreads nodes across physical hosts on a
+	// best-effort basis.
+	VMAntiAffinityPreferred VMAntiAffinityPolicy = "Preferred"
+	// VMAntiAffinityRequired places every node on a distinct physical host.
+	VMAntiAffinityRequired VMAntiAffinityPolicy = "Required"
+)
 
 // AutoScaling configuration for a node pool.
 // The presence of this configuration block in the parent resource indicates that

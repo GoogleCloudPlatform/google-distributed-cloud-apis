@@ -87,6 +87,7 @@ type SubnetAllocation struct {
 // +kubebuilder:printcolumn:name="Ready",type="string",JSONPath=".status.conditions[?(@.type==\"Ready\")].status"
 // +kubebuilder:printcolumn:name="IPv4 CIDR",type="string",JSONPath=".status.ipv4Allocation.cidr"
 // +kubebuilder:printcolumn:name="IPv6 CIDR",type="string",JSONPath=".status.ipv6Allocation.cidr"
+// +gdcloud:manifest:relevant=false,oc=ipam
 type Subnet struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`

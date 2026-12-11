@@ -15,9 +15,9 @@
 package v1
 
 import (
+	corev1alpha1 "github.com/googlecloudplatform/google-distributed-cloud-apis/pkg/apis/core/v1alpha1"
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/apimachinery/pkg/util/sets"
 )
 
 // The list of valid OSes for use.
@@ -29,67 +29,28 @@ type OSName string
 // https://cloud.google.com/sdk/gcloud/reference/compute/images/import#--os
 
 const (
-	Ubuntu2004  OSName = "ubuntu-2004"
-	Ubuntu2204  OSName = "ubuntu-2204"
-	Ubuntu2404  OSName = "ubuntu-2404"
-	Windows2019 OSName = "windows-2019"
-	Windows2022 OSName = "windows-2022"
-	Windows2025 OSName = "windows-2025"
-	Windows10   OSName = "windows-10"
-	Windows11   OSName = "windows-11"
-	RHEL8       OSName = "rhel-8"
-	RockyLinux8 OSName = "rocky-linux-8"
-	RockyLinux9 OSName = "rocky-linux-9"
-	GardenLinux OSName = "garden-linux"
-	SUSECHost15 OSName = "suse-chost-15"
-	ContainerOS OSName = "container-os"
-	Unknown     OSName = "unknown"
+	Ubuntu2004         OSName = "ubuntu-2004"
+	Ubuntu2204         OSName = "ubuntu-2204"
+	Ubuntu2404         OSName = "ubuntu-2404"
+	Windows2019        OSName = "windows-2019"
+	Windows2022        OSName = "windows-2022"
+	Windows2025        OSName = "windows-2025"
+	Windows10          OSName = "windows-10"
+	Windows11          OSName = "windows-11"
+	RHEL8              OSName = "rhel-8"
+	RHEL9              OSName = "rhel-9"
+	RockyLinux8        OSName = "rocky-linux-8"
+	RockyLinux9        OSName = "rocky-linux-9"
+	GDCNodeRockyLinux8 OSName = "gdc-node-rocky-linux-8"
+	GDCNodeRockyLinux9 OSName = "gdc-node-rocky-linux-9"
+	GardenLinux        OSName = "garden-linux"
+	SUSECHost15        OSName = "suse-chost-15"
+	ContainerOS        OSName = "container-os"
+	Unknown            OSName = "unknown"
 )
 
-var SupportedOSNames = sets.NewString(
-	string(Ubuntu2004),
-	string(Ubuntu2204),
-	string(Ubuntu2404),
-	string(Windows2019),
-	string(Windows2022),
-	string(Windows2025),
-	string(Windows10),
-	string(Windows11),
-	string(RHEL8),
-	string(RockyLinux8),
-	string(GardenLinux),
-	string(SUSECHost15),
-	string(ContainerOS),
-	string(Unknown),
-)
-
-// TODO(b/535433346): Refactor OS names classification to use attributes and filters.
-
-// WindowsServerOSNames are the valid OS names for Windows Server images.
-var WindowsServerOSNames = sets.NewString(
-	string(Windows2019),
-	string(Windows2022),
-	string(Windows2025),
-)
-
-// WindowsClientOSNames are the valid OS names for Windows Client images.
-var WindowsClientOSNames = sets.NewString(
-	string(Windows10),
-	string(Windows11),
-)
-
-// ImportableWindowsOSNames are the valid Windows OS names for BYO image import.
-var ImportableWindowsOSNames = WindowsServerOSNames.Union(WindowsClientOSNames)
-
-// ImportableOSNames are the valid OS names for BYO image import.
-var ImportableOSNames = sets.NewString(
-	string(Ubuntu2004),
-	string(Ubuntu2204),
-	string(Ubuntu2404),
-	string(RHEL8),
-	string(GardenLinux),
-	string(SUSECHost15),
-).Union(ImportableWindowsOSNames)
+// OS classification sets (SupportedOSNames, ImportableOSNames, ...) are
+// derived from the OS catalog in os_catalog.go.
 
 const (
 	// ConditionTypeImageCacheReady indicates whether the image has been cached.
@@ -101,10 +62,10 @@ const (
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
 // +kubebuilder:resource:shortName={vmimage, vmimages}
-// +gdcloud:manifest:relevant=true,oc=vmm,component=compute,multigroup=true
-// +gdcloud:manifest:entities="images",verbs=delete;update
-// +gdcloud:manifest:rbac="describe,list,update,delete:vmm-admin"
-// +gdcloud:manifest:rbac="describe,list:vmm-viewer"
+// +gdcloud:manifest:relevant=true,oc=vmm,component=compute,entities="images"
+// +gdcloud:manifest:verbs=describe;describe-from-family;list
+// +gdcloud:manifest:rbac="describe,describe-from-family,list:project-vm-image-admin;project-vm-admin"
+// +gdcloud:manifest:rbac="describe,describe-from-family,list:project-vm-image-viewer;project-vm-viewer"
 // +gdcloud:manifest:skipcodegen=true
 type VirtualMachineImage struct {
 	metav1.TypeMeta   `json:",inline"`
@@ -146,7 +107,11 @@ type VirtualMachineImageStatus struct {
 
 	// A list of any errors that occurred during the reconciliation of this resource.
 	// +optional
+	// Deprecated: Errors is deprecated. Please use ErrorStatus instead.
 	Errors []VMMError `json:"errors,omitempty"`
+	// ErrorStatus contains any errors that occurred during the reconciliation of this resource.
+	// +optional
+	ErrorStatus *corev1alpha1.ErrorStatus `json:"errorStatus,omitempty"`
 
 	// The zone where this virtual machine image is stored.
 	// +optional

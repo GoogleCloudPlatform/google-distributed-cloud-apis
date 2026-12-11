@@ -168,7 +168,6 @@ func (a TypedFieldAccessor[T]) GetField() T {
 func (a TypedFieldAccessor[T]) SetField(v any) error {
 	typed, ok := v.(T)
 	if !ok {
-		// TODO(b/309005955): support untyped assignment.
 		return fmt.Errorf("cannot set %T to %T", v, typed)
 	}
 	*a.field = typed

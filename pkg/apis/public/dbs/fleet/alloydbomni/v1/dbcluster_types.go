@@ -12,9 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-/*
-Copyright 2021.
-*/
 package v1
 
 import (
@@ -67,6 +64,8 @@ type DBClusterStatus struct {
 // +kubebuilder:printcolumn:JSONPath=`.status.phase`,name="DBClusterPhase",type="string"
 // +kubebuilder:printcolumn:JSONPath=`.status.conditions[?(@.type=="HAReady")].status`,name="HAReadyStatus",type="string"
 // +kubebuilder:printcolumn:JSONPath=`.status.conditions[?(@.type=="HAReady")].reason`,name="HAReadyReason",type="string"
+// +gdcloud:manifest:relevant=false,oc=dbs
+
 // DBCluster is the Schema for the dbclusters API
 type DBCluster struct {
 	metav1.TypeMeta   `json:",inline"`

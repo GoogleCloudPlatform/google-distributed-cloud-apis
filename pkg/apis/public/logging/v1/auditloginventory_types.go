@@ -21,9 +21,9 @@ import (
 // Condition defines a condition for a filter.
 type Condition struct {
 	// +kubebuilder:validation:Required
-	Path string `json:"path"` // JSON path (e.g., $.userAgent)
+	Path string `json:"path"` // Dot-separated field path in the audit log (e.g., user.username, verb, userAgent)
 	// +kubebuilder:validation:Required
-	Match string `json:"match"` // Regex or literal match
+	Match string `json:"match"` // Exact literal string match (regex and wildcards are not supported)
 }
 
 // Filter defines a rule for removing or replacing specific fields from audit logs. It can be used to filter sensitive information or any field irrelevant to the audit log.
@@ -47,7 +47,7 @@ type ApiServerEntry struct {
 	ResourceName string   `json:"resourceName,omitempty"` // If omitted, applies to all if set this configuration only applies if this is set as name especially useful for standard resource types e.g to configure a inventory of a ConfigMap
 	Namespace    string   `json:"namespace,omitempty"`    // If omitted, applies to all namespaces; otherwise, this takes priority to allow namespace specific configurations
 	Users        []string `json:"users,omitempty"`        // If omitted applies to all users if set applies to the list of users (based on authentication)
-	Filters      []Filter `json:"filters,omitempty"`      // The list of filters to be applied see go/gdch-log-compliance-santitzer
+	Filters      []Filter `json:"filters,omitempty"`      // The list of filters to be applied
 }
 
 // LogFile represents a log file configuration.

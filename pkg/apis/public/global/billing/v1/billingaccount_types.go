@@ -26,6 +26,10 @@ import (
 // +kubebuilder:printcolumn:name="DisplayName",type="string",JSONPath=".spec.displayName"
 
 // +genclient
+// +gdcloud:manifest:relevant=true,oc=bil,component=billing,entities="accounts"
+// +gdcloud:manifest:verbs=create;describe;list;update
+// +gdcloud:manifest:rbac="create,describe,list,update:organization-billing-account-admin"
+// +gdcloud:manifest:skipcodegen=true
 // Represents a Billing Account.
 // The identifier of the `BillingAccount` will be the "namespaced name",
 // <namespace/name>. It will appear on the Invoices for this Billing Account,
@@ -76,6 +80,7 @@ type BillingAccountList struct {
 // +kubebuilder:subresource:status
 
 // +genclient
+// +gdcloud:manifest:relevant=false,oc=bil
 // Represents the link between a Billing Account and a Project or the
 // Organization.
 // Limited access: This field might not be available as it may not be

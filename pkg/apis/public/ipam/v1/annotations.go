@@ -41,6 +41,17 @@ const (
 
 	// An annotation to identify the timestamp when the source subnet became ready.
 	SourceReadyTimestampAnnotation = "ipam.gdc.goog/source-ready-timestamp"
+
+	// An annotation holding the high-precision (RFC3339Nano) time at which the IPAM object was
+	// admitted on CREATE. It is set by the mutating webhook and is used instead of
+	// metadata.creationTimestamp, which is truncated to second precision, when measuring latency.
+	CreationTimestampAnnotation = "ipam.gdc.goog/creation-timestamp"
+
+	// An annotation to identify the entity that manages a Subnet.
+	SubnetManagedByAnnotation = "ipam.gdc.goog/subnet-managed-by"
+
+	// Valid values for SubnetManagedByAnnotation.
+	SubnetManagedByController = "controller"
 )
 
 // Represents the location of the IPAM object, which are the valid values of CreationOriginAnnotation and PivotDestinationAnnotation

@@ -79,13 +79,17 @@ type ClusterRestoreConfig struct {
 	// +optional
 	TransformationRules []TransformationRule `json:"transformationRules,omitempty"`
 
-	// The name of the cluster backup repository which identifies the repository for the restore resource.
+	// The name of the `BackupRepository` resource which identifies the repository for the restore resource.
 	// This field must be attached in read-write mode.
 	// If this field is not supplied then it will be selected using the following logic:
 	// 1. If the backup that we are performing the restore on points to a read-write repository in the current
 	// cluster, this repository is selected.
 	// 2. If the backup that we are performing a restore on points to a read-only repository, any
 	// read-write repository from the cluster is selected and used.
+	// +optional
+	BackupRepositoryRef string `json:"backupRepositoryName,omitempty"`
+
+	// Deprecated: `clusterBackupRepositoryRef` is being deprecated, use `backupRepositoryName` instead.
 	// +optional
 	ClusterBackupRepositoryRef string `json:"clusterBackupRepositoryRef,omitempty"`
 }

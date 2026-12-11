@@ -46,7 +46,7 @@ type SKUDescription struct {
 	// Category is the classification of a SKU into a similar grouping of SKUs.
 	Category SKUCategory `json:"category,omitempty"`
 
-	// DeprecationTime represents the timestamp after which the SKU becomes deprecated.
+	// Deprecated: This field is deprecated and its value is ignored. Use PriceActivationState (set to INACTIVE) to deactivate SKU pricing, or SKUConfig.DeprecationStatus for SKU deprecation.
 	DeprecationTime metav1.Time `json:"deprecationTime,omitempty"`
 
 	// PricingInfo contains a list of Price object, which represents the pricing history.
@@ -58,6 +58,18 @@ type SKUDescriptionStatus struct {
 	// processes the SKUDescription.
 	Conditions []metav1.Condition `json:"conditions,omitempty"`
 }
+
+// +kubebuilder:validation:Enum=ACTIVE;INACTIVE
+// PriceActivationState defines the activation state of a Price.
+type PriceActivationState string
+
+// Defines the supported price activation states.
+const (
+	// ActivePriceState indicates the price is active.
+	ActivePriceState PriceActivationState = "ACTIVE"
+	// InactivePriceState indicates the price is inactive.
+	InactivePriceState PriceActivationState = "INACTIVE"
+)
 
 // PricingStructure defines the type of rate structure for a price entry.
 type PricingStructure string
@@ -89,6 +101,11 @@ type Price struct {
 	// EffectiveTime represents the timestamp after which the Price becomes effective.
 	EffectiveTime metav1.Time `json:"effectiveTime,omitempty"`
 
+	// PriceActivationState defines the activation state of the Price.
+	// Can be "ACTIVE" or "INACTIVE".
+	// Defaults to "ACTIVE" implicitly if not set.
+	PriceActivationState PriceActivationState `json:"priceActivationState,omitempty"`
+
 	// PricingStructure defines the model to use. Defaults to "SINGLE_RATE" if not set.
 	// Can be "SINGLE_RATE" or "TIERED".
 	PricingStructure PricingStructure `json:"pricingStructure,omitempty"`
@@ -100,7 +117,6 @@ type Price struct {
 	Tiers []PriceTier `json:"tiers,omitempty"`
 }
 
-// Based off of http://cs/symbol:google.type.Money.
 
 // Money represents an amount of money with its currency type.
 type Money struct {
@@ -209,6 +225,30 @@ func (skuDescription SKUDescription) ActivePrice(usageTime metav1.Time) *Price {
 		eTime := skuDescription.PricingInfo[idx].EffectiveTime
 		if (eTime.Before(&usageTime) || eTime.Equal(&usageTime)) && !eTime.IsZero() {
 			return &skuDescription.PricingInfo[idx]
+		}
+	}
+	return nil
+}
+
+func (skuDescription SKUDescription) IsActive(usageTime metav1.Time) bool {
+	price := skuDescription.ActivePrice(usageTime)
+	return price != nil && price.PriceActivationState != InactivePriceState
+}
+
+func (skuDescription SKUDescription) IsActiveNow() bool {
+	now := metav1.Now()
+	return skuDescription.IsActive(now)
+}
+
+// NextActivePrice assumes elements in the PriceTimeline are in ascending
+// order in terms of EffectiveTime. It returns the first Price object whose
+// Effective Time is after the usage time. If there is no valid element, it
+// returns nil.
+func (skuDescription SKUDescription) NextActivePrice(usageTime metav1.Time) *Price {
+	for idx := range skuDescription.PricingInfo {
+		price := skuDescription.PricingInfo[idx]
+		if price.EffectiveTime.Time.After(usageTime.Time) && !price.EffectiveTime.IsZero() && price.PriceActivationState != InactivePriceState {
+			return &price
 		}
 	}
 	return nil

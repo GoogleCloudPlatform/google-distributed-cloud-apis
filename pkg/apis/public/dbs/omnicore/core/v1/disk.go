@@ -104,7 +104,6 @@ type DiskSpec struct {
 
 	// Path on the VM where the disk is mounted. Must be a directory path
 	// +optional
-	// nullon(samwise-fleet,samwise-local,dbs-fleet,dbs-local)
 	Path string `json:"path,omitempty"`
 
 	// DataSource field can be used to specify either:

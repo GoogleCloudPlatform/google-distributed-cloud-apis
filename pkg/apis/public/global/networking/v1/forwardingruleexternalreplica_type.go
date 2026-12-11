@@ -26,6 +26,11 @@ import (
 // +kubebuilder:subresource:status
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
 // +kubebuilder:resource:shortName=frereplica
+// +gdcloud:manifest:relevant=false,oc=unet,component=compute,entities="forwarding-rules-external"
+// +gdcloud:manifest:verbs=create;delete;describe;list;update
+// +gdcloud:manifest:rbac="create,delete,describe,list,update:external-load-balancer-admin,load-balancer-admin"
+// +gdcloud:manifest:rbac="describe,list:external-load-balancer-viewer"
+// +gdcloud:manifest:skipcodegen=true
 
 // Represents an external forwarding rule replica.
 type ForwardingRuleExternalReplica struct {

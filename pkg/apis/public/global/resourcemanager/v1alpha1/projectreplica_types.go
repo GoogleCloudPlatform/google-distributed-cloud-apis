@@ -23,6 +23,7 @@ import (
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
+// +gdcloud:manifest:relevant=false,oc=rm
 
 // +genclient
 // Represents a replicated organization resources that will be synced to a

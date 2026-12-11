@@ -12,22 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-/*
-Copyright 2021.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-*/
-
 package v1
 
 import (
@@ -80,6 +64,15 @@ type ManualBackupRequestSpec struct {
 	// +optional
 	// +kubebuilder:default:=0
 	RetainDays uint `json:"retainDays"`
+
+	// Indicates whether the backup created by this `ManualBackupRequest` resource is a
+	// manual backup (`true`) or a scheduled backup (`false`). The value is copied to the
+	// `manual` field of the created backup.
+	// This field is managed by the system: requests that set it to `false` are rejected
+	// unless they are created by the system, so user-created requests are always manual.
+	// Defaults to `true` if not specified.
+	// +optional
+	Manual *bool `json:"manual,omitempty"`
 }
 
 // Defines the observed state of a `ManualBackupRequest` resource.
@@ -107,6 +100,22 @@ type ManualBackupRequest struct {
 
 	Spec   ManualBackupRequestSpec   `json:"spec,omitempty"`
 	Status ManualBackupRequestStatus `json:"status,omitempty"`
+}
+
+// IsManual reports whether mbr requests a manual backup (true) or a scheduled
+// backup (false), matching ManualBackupRequestReconciler's precedence:
+// Spec.Manual if set, else BackupType label == BackupTypeManual, else true.
+func (mbr *ManualBackupRequest) IsManual() bool {
+	if mbr == nil {
+		return true
+	}
+	if mbr.Spec.Manual != nil {
+		return *mbr.Spec.Manual
+	}
+	if val, ok := mbr.Labels[BackupType]; ok {
+		return val == BackupTypeManual
+	}
+	return true
 }
 
 //+kubebuilder:object:root=true

@@ -16,16 +16,17 @@ package common
 
 import (
 	"path/filepath"
+	"strings"
 	"time"
 
 	occoreapi "github.com/googlecloudplatform/google-distributed-cloud-apis/pkg/apis/public/dbs/omnicore/core/v1"
+	"golang.org/x/mod/semver"
 	corev1 "k8s.io/api/core/v1"
 )
 
 const (
 	DBEngine           = "postgresql"
 	defaultStorageSize = "1Gi"
-	// TODO(b/294089230): investigate better approach for obs disk sizing
 	DefaultObsDiskSize = "80Gi"
 	PostgresPort       = 5432
 
@@ -46,6 +47,14 @@ const (
 
 	HAProbePeriod           = 30 * time.Second
 	HAHealthcheckSyncPeriod = 30 * time.Second
+
+	// LogrotateV2StartingVersion is the first control plane agents version
+	// where logrotate v2 container arguments (such as db_user) are supported.
+	LogrotateV2StartingVersion = "0.17.13"
+
+	// THPStartingVersion is the first dataplane/CPA version where Transparent Huge Pages (THP)
+	// kernel tuning is configured on the database StatefulSet init container.
+	THPStartingVersion = "0.17.21"
 )
 
 var (
@@ -68,7 +77,8 @@ var (
 	// log file’s modTime is earlier than LogRetention from now, it will be removed from the disk.
 	LogRetention = 24 * time.Hour
 
-	AuditLogsPattern = []string{filepath.Join(DiagnosticDir, "postgresql.audit")}
+	AuditLogsPattern    = []string{filepath.Join(DiagnosticDir, "postgresql.audit")}
+	InternalLogsPattern = []string{filepath.Join(DiagnosticDir, "postgresql.internal")}
 
 	LogArchiveDir = filepath.Join(DiagnosticDir, "archive")
 
@@ -77,3 +87,33 @@ var (
 		Name:      "tls",
 	}
 )
+
+func SupportsLogrotateV2(cpaVersion string) bool {
+	return isVersionAtLeast(cpaVersion, LogrotateV2StartingVersion)
+}
+
+func SupportsTHP(cpaVersion string) bool {
+	return isVersionAtLeast(cpaVersion, THPStartingVersion)
+}
+
+func isVersionAtLeast(cpaVersion, startingVersion string) bool {
+	if cpaVersion == "" {
+		return false
+	}
+
+	// For example, remove "-rc109" from "v0.17.13-rc109".
+	formattedVersion := toSemVerFormat(cpaVersion)
+	preRelease := semver.Prerelease(formattedVersion)
+	formattedVersion = strings.TrimSuffix(formattedVersion, preRelease)
+
+	if !semver.IsValid(formattedVersion) ||
+		semver.MajorMinor(formattedVersion) == "v0.0" {
+		// Invalid semantic cpaVersion or v0.0 is likely a test or dev build.
+		return true
+	}
+	return semver.Compare(formattedVersion, toSemVerFormat(startingVersion)) >= 0
+}
+
+func toSemVerFormat(version string) string {
+	return "v" + strings.TrimPrefix(version, "v")
+}

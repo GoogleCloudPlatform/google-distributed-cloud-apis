@@ -16,6 +16,8 @@ package v1
 
 import (
 	"fmt"
+	"reflect"
+	"time"
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
@@ -27,12 +29,37 @@ const (
 	ImportedLabelName           = Group + "/imported-repository"
 	ImportedLabelRepositoryType = Group + "/imported-repository-type"
 
+	// BackupKind is the Kubernetes Kind for Backup resources.
+	BackupKind = "Backup"
+	// BackupRepositoryKind is the Kubernetes Kind for BackupRepository resources.
+	BackupRepositoryKind = "BackupRepository"
+
+	// SuccessfulRequestTTL is the TimeToExpire duration written by
+	// ManualBackupRequestReconciler, ManualRestoreRequestReconciler, and
+	// DeleteBackupRequestReconciler on successful request completion.
+	SuccessfulRequestTTL = 10 * time.Second
+
+	// BackupTypeManual and BackupTypeScheduled are the values of the BackupType
+	// label.
+	BackupTypeManual    = "manual"
+	BackupTypeScheduled = "scheduled"
+
 	// The annotation for object storage backup configs.
 	ObjectStorageBackupConfigKey = Group + "/objectstoragebackupconfig"
 	// The annotation for object storage restore configs.
 	ObjectStorageRestoreConfigKey = Group + "/objectstoragerestoreconfig"
 	// The UID of the K8s cluster in which the resource was originally created.
+	// Note: Backups inherit this from their BackupPlan, so it does not identify the site
+	// that created a Backup. Use CreatedByRepositoryUIDAnnotation for that.
 	OriginClusterUIDAnnotation = Group + "/origin-cluster-uid"
+	// CreatedByRepositoryUIDAnnotation records the UID of the BackupRepository on the site
+	// that created the Backup. It is stamped once, before the Backup is first written to
+	// object storage, and is never backfilled.
+	CreatedByRepositoryUIDAnnotation = Group + "/created-by-repository-uid"
+	// OwnerTermAnnotation records the sentinel Etag (ownership term) under which the
+	// Backup's job was created. A running Backup whose term differs from the
+	// BackupRepository's current term is abandoned.
+	OwnerTermAnnotation = Group + "/owner-term"
 	// The name of the Cluster whose workloads (aka API resources)  will be backed up
 	WorkloadClusterNameLabel = Group + "/workload-cluster-name"
 	// Used to group backups created by a BackupPlan. For VM Backups, this label does not contain the -cb or -vb suffix.
@@ -40,16 +67,21 @@ const (
 	// Whether a Backup request is created manually or by a schedule
 	BackupType                     = Group + "/backup-type"
 	BackupRepositoryAnnotationName = "backup.gdc.goog/backup-repository-name"
+	// DetachOnDeleteAnnotation instructs the ClusterBackupRepository controller to
+	// detach a backing BackupRepository (removing the ClusterBackupRepository
+	// label) instead of deleting it when the ClusterBackupRepository is deleted,
+	// and to stop overwriting BackupRepository.Spec from ClusterBackupRepository.Spec.
+	DetachOnDeleteAnnotation  = Group + "/detach-on-delete"
+	BackupRepositoryNameLabel = "gpc.gke.io/backup-repository-name"
+	PendingCreateLabel        = "gpc.gke.io/pending-create"
+	// ServiceIdentityAnnotation stores the service identity for automatically provisioned BackupRepositories.
+	ServiceIdentityAnnotation = "gpc.gke.io/service-identity"
 )
 
 var (
 	CurrentClusterUID = types.UID("")
 )
 
-// TODO(b/200285234): This file is heavily patterned off of:
-//   cs//depot/google3/blaze-out/genfiles/google/cloud/gkebackup/v1alpha1/common.pb.go
-// Going forward, we should come up with a good process to keep these
-// relatively in sync.
 
 // Represents an inner message type that defines the configuration of creating
 // a backup from this backup plan.
@@ -94,7 +126,6 @@ const (
 	Portable            VolumeStrategy = "Portable"
 )
 
-// NOTE(apsherid): interface not supported, though is default way of expressing one-of's by go_proto, replaced with apiextensions.JSON, see here: https://yaqs.corp.google.com/eng/q/1598751479437459456
 
 // Defines which namespaces and applications to back up.
 type BackupScope struct {
@@ -134,7 +165,6 @@ type NamespacedName struct {
 
 // Defines an encryption key. For preview, supports Google Cloud Platform KMS only.
 type EncryptionKey struct {
-	// TODO(b/200285412): Swap out for GPC supporting Encryption key, this will not be a gcp encryption key, if any.
 
 	// A Google KMS encryption key in the format:
 	// `projects/<project>/locations/<location>/keyRings/<key-ring>/cryptoKeys/<key>`.
@@ -576,6 +606,18 @@ func GetObjectCopy(object client.Object) (client.Object, error) {
 	default:
 		return nil, fmt.Errorf("unknown type for imported object: %T", o)
 	}
+}
+
+// IsImported reports whether obj carries the ImportedLabelName label.
+func IsImported(obj metav1.Object) bool {
+	if obj == nil {
+		return false
+	}
+	if v := reflect.ValueOf(obj); v.Kind() == reflect.Pointer && v.IsNil() {
+		return false
+	}
+	_, ok := obj.GetLabels()[ImportedLabelName]
+	return ok
 }
 
 // GetUIDAnnotation gets the UID annotation for an object.

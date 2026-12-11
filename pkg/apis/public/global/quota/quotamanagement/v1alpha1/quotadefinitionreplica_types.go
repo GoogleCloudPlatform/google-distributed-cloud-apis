@@ -22,6 +22,7 @@ import (
 // +kubebuilder:object:root=true
 // +kubebuilder:storageversion
 // +kubebuilder:subresource:status
+// +gdcloud:manifest:relevant=false,oc=quota
 
 // Represents the replica of the global QuotaDefinition resource in each zone.
 type QuotaDefinitionReplica struct {

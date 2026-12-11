@@ -25,12 +25,10 @@ import (
 // +kubebuilder:resource:shortName=pb
 // +kubebuilder:storageversion
 // +gdcloud:manifest:relevant=true,oc=rm,component=resource-manager,entities="project-bindings"
-// +gdcloud:manifest:verbs=create;delete;describe;list;update
-// +gdcloud:manifest:rbac="create:project-creator,user-cluster-admin,standard-cluster-admin"
-// +gdcloud:manifest:rbac="update:project-editor"
-// +gdcloud:manifest:rbac="delete,describe,list:user-cluster-admin,project-editor,standard-cluster-admin"
-// +gdcloud:manifest:rbac="describe,list:standard-cluster-viewer"
-// +gdcloud:manifest:skipcodegen=true
+// +gdcloud:manifest:verbs=create;delete;describe;list
+// +gdcloud:manifest:rbac="create:user-cluster-admin"
+// +gdcloud:manifest:rbac="delete:user-cluster-admin;project-editor"
+// +gdcloud:manifest:rbac="describe,list:user-cluster-admin;project-editor;user-cluster-viewer"
 // Represents a cluster resource that maintains the mapping relations between
 // clusters and projects. The namespace of the `ProjectBinding` object
 // corresponds to the cluster.

@@ -25,7 +25,10 @@ import (
 // +kubebuilder:object:root=true
 // +kubebuilder:storageversion
 // +kubebuilder:subresource:status
-// +kubebuilder:resource:shortName=ft
+// +kubebuilder:resource:shortName={ft,fts}
+// +kubebuilder:printcolumn:name="TraceID",type="integer",JSONPath=".status.zones[?(@.replicaStatus.traceID)].replicaStatus.traceID"
+// +kubebuilder:printcolumn:name="Age",type="date",JSONPath=".metadata.creationTimestamp"
+// +gdcloud:manifest:relevant=false,oc=unet
 // `FlowTagger` contains the API schema.
 type FlowTagger struct {
 	metav1.TypeMeta   `json:",inline"`

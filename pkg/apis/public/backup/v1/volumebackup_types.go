@@ -12,28 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-/*
-Copyright 2021.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-*/
-
 package v1
 
-// TODO(b/200285234): This file is heavily patterned off of:
-//   cs//depot/google3/blaze-out/genfiles/google/cloud/gkebackup/v1/volume_backup.pb.go
-// Going forward, we should come up with a good process to keep these
-// relatively in sync.
 
 import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -69,7 +49,6 @@ type VolumeBackupSpec struct {
 // +kubebuilder:validation:Enum=Unspecified;SNAPSHOT_ONLY;PORTABLE;BACKUP_FORMAT_2;
 type VolumeBackupFormat string
 
-// TODO(b/200285313): Add VolumeBackup Formats as we onboard Volume Backup methods.
 const (
 	// Default value, not specified.
 	VolumeBackupFormatUnspecified VolumeBackupFormat = "Unspecified"
@@ -108,6 +87,22 @@ const (
 
 const (
 	VolumeBackupConditionSucceeded = "Succeeded"
+
+	// VolumeBackupReasonSucceeded is the Succeeded=True reason written by the
+	// agent control-plane driver when a VolumeBackup succeeds.
+	VolumeBackupReasonSucceeded = "Succeeded"
+	// VolumeBackupReasonFailed is the Succeeded=False reason written by the
+	// agent control-plane driver when a VolumeBackup fails.
+	VolumeBackupReasonFailed = "Failed"
+
+	// ErrorCodeLatestSnapshotFailedToDelete is the ErrorStatus code written by
+	// the agent cleanup job controller onto VolumeBackup.Status.ErrorStatus
+	// when deleting the latest snapshot fails.
+	ErrorCodeLatestSnapshotFailedToDelete = "BACK0004"
+
+	// ErrorCodeVolumeCleanupFailed is the ErrorStatus code written by the agent
+	// cleanup job controller when volume cleanup fails.
+	ErrorCodeVolumeCleanupFailed = "BACK0006"
 )
 
 // Defines the observed state of a volume backup.

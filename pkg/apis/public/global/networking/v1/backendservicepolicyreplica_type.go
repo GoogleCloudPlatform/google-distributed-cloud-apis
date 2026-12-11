@@ -26,6 +26,11 @@ import (
 // +kubebuilder:subresource:status
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
 // +kubebuilder:resource:shortName=bspreplica
+// +gdcloud:manifest:relevant=false,oc=unet,component=compute,entities="backend-service-policies"
+// +gdcloud:manifest:verbs=create;delete;describe;list;update
+// +gdcloud:manifest:rbac="create,delete,describe,list,update:external-load-balancer-admin,internal-load-balancer-admin,load-balancer-developer,load-balancer-admin"
+// +gdcloud:manifest:rbac="describe,list:external-load-balancer-viewer,internal-load-balancer-viewer"
+// +gdcloud:manifest:skipcodegen=true
 
 // Represents policy replicas to be applied to one or more load balancers.
 type BackendServicePolicyReplica struct {

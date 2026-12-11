@@ -15,6 +15,9 @@
 package v1
 
 import (
+	"slices"
+	"strings"
+
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	"github.com/googlecloudplatform/google-distributed-cloud-apis/pkg/apis/common/global/v1alpha1"
@@ -25,6 +28,7 @@ type BucketLocationType string
 const (
 	AsyncDualZoneLocationType BucketLocationType = "AsyncDualZone"
 	SyncDualZoneLocationType  BucketLocationType = "SyncDualZone"
+	RegionalLocationType      BucketLocationType = "Regional"
 )
 
 // +kubebuilder:object:root=true
@@ -35,6 +39,7 @@ const (
 // +kubebuilder:printcolumn:name="Ready",JSONPath=".status.conditions[?(@.type=='Ready')].status",type=string
 // +kubebuilder:resource:scope=Cluster
 // +kubebuilder:storageversion
+// +gdcloud:manifest:relevant=false,oc=obj
 // Defines the schema for the BucketLocation API.
 // +genclient
 // +genclient:nonNamespaced
@@ -50,7 +55,7 @@ type BucketLocation struct {
 type BucketLocationSpec struct {
 	LocationInfo `json:",inline"`
 
-	// Supported types include: [ AsyncDualZone, SyncDualZone ].
+	// Supported types include: [ AsyncDualZone, SyncDualZone, Regional ].
 	// +required
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="LocationType is immutable"
 	LocationType BucketLocationType `json:"locationType"`
@@ -71,6 +76,11 @@ type LocationInfo struct {
 	// BucketLocation configuration specific to SyncDualZone buckets.
 	// Must be present if LocationType = SyncDualZone
 	SyncDualZone *SyncDualZoneSpec `json:"syncDualZone,omitempty"`
+
+	// +optional
+	// BucketLocation configuration specific to Regional buckets.
+	// Must be present if LocationType = Regional
+	Regional *RegionalSpec `json:"regional,omitempty"`
 }
 
 type AsyncDualZoneSpec struct {
@@ -93,6 +103,17 @@ type SyncDualZoneSpec struct {
 	CombinationPrefix string `json:"combinationPrefix"`
 }
 
+type RegionalSpec struct {
+	// Region is the logical name of the GDC region (mapping to the ObjectStorageRegion resource).
+	// +kubebuilder:validation:Required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="Region is immutable"
+	Region string `json:"region"`
+
+	// 2-character prefix used in the BucketPrefix resource
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="CombinationPrefix is immutable"
+	CombinationPrefix string `json:"combinationPrefix"`
+}
+
 // Defines the observed state of the BucketLocation.
 type BucketLocationStatus struct {
 	v1alpha1.MuxStatus `json:",inline"`
@@ -101,6 +122,10 @@ type BucketLocationStatus struct {
 	// +listType=map
 	// +listMapKey=name
 	Zones []BucketLocationZoneStatus `json:"zones,omitempty"`
+
+	// The resolved physical GDC zones backing the regional location.
+	// +optional
+	ResolvedZones []string `json:"resolvedZones,omitempty"`
 }
 
 // Provides the status of a BucketLocation rolling out to a particular zone.
@@ -136,6 +161,11 @@ func (spec *BucketLocationSpec) CombinationPrefix() string {
 			return ""
 		}
 		return spec.SyncDualZone.CombinationPrefix
+	case RegionalLocationType:
+		if spec.Regional == nil {
+			return ""
+		}
+		return spec.Regional.CombinationPrefix
 	default:
 		return ""
 	}
@@ -156,8 +186,40 @@ func (spec *BucketLocationSpec) ZoneNames() []string {
 			return []string{}
 		}
 		return spec.SyncDualZone.ZoneNames
+	case RegionalLocationType:
+		// Regional locations do not specify zone names in spec; resolved zones are
+		// stored in Status.ResolvedZones on BucketLocation and BucketLocationConfig.
+		return []string{}
+	default:
+		return []string{}
 	}
-	return []string{}
+}
+
+func zoneNamesFromLabels(labels map[string]string) []string {
+	zones := []string{}
+	for k, v := range labels {
+		if v == "true" && strings.HasPrefix(k, "zones.") {
+			zone := strings.TrimPrefix(k, "zones.")
+			if zone != "" {
+				zones = append(zones, zone)
+			}
+		}
+	}
+	slices.Sort(zones)
+	return zones
+}
+
+func (bl *BucketLocation) ZoneNames() []string {
+	if bl == nil {
+		return []string{}
+	}
+	if bl.Spec.LocationType == RegionalLocationType {
+		if len(bl.Status.ResolvedZones) > 0 {
+			return bl.Status.ResolvedZones
+		}
+		return zoneNamesFromLabels(bl.GetLabels())
+	}
+	return bl.Spec.ZoneNames()
 }
 
 func init() {

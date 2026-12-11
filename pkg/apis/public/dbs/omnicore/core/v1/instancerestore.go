@@ -51,7 +51,7 @@ const (
 )
 
 // TTL defines the time to wait before auto-delete a completed Restore resource.
-var TTL = 2 * time.Hour
+var TTL = 72 * time.Hour
 
 // +kubebuilder:object:generate=true
 

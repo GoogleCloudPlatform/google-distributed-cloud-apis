@@ -25,6 +25,7 @@ import (
 // +kubebuilder:storageversion
 // +kubebuilder:subresource:status
 // +kubebuilder:resource:shortName=ftreplica
+// +gdcloud:manifest:relevant=false,oc=unet
 // `FlowTaggerReplica` represents `FlowTagger` resources that are synced to a particular zonal API server.
 type FlowTaggerReplica struct {
 	metav1.TypeMeta   `json:",inline"`

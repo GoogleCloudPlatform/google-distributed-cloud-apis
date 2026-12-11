@@ -62,10 +62,16 @@ type HarborInstanceProjectSpec struct {
 	// +kubebuilder:validation:Required
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="Value is immutable"
 	HarborInstanceRef corev1.LocalObjectReference `json:"harborInstanceRef"`
-	// The user or group that creates the harbor project,
-	// and the subject will be granted as the first harbor Project Admin
-	// to manage the harbor project, and grant more users access, at harbor UI.
-	// It only represents individual users for now.
+	// The subject that is granted the Project Admin role on the Harbor project
+	// when the project is created. The Project Admin manages the Harbor project
+	// and grants other users access to it in the Harbor UI. Groups aren't
+	// supported. Set `name` to the Harbor username of a user who has signed in
+	// to the Harbor UI at least once. The Harbor service uses only `name`. The
+	// schema also requires `kind`; set it to a value such as `User`.
+	// Although this field is optional in the schema, you must set it. If you
+	// omit it, the Harbor project has no Project Admin, and the Harbor service
+	// stops reconciling Harbor resources in the organization. You can't change
+	// this field after you set it. Don't remove it after you set it.
 	// +kubebuilder:validation:Optional
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="Value is immutable"
 	CreatorSubject *rbacv1.Subject `json:"creatorSubject,omitempty"`

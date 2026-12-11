@@ -18,9 +18,31 @@ package v1
 const (
 	ReadyCondition = "Ready"
 
+	// InfraReadyCondition is the condition type that indicates local infrastructure,
+	// namespaces, and service accounts have been successfully created on the
+	// management plane and local infrastructure control plane.
+	InfraReadyCondition = "InfraReady"
+
 	// PropagatedCondition is the condition type that indicates the resource is fully propagated
 	// to all user clusters.
 	PropagatedCondition = "Propagated"
 
 	TerminatingCondition = "Terminating"
+
+	// InfraTerminatingCondition is the condition type that indicates local infrastructure,
+	// credentials, and service accounts are being deleted by RL1.
+	InfraTerminatingCondition = "InfraTerminating"
+
+	// RemoteTerminatingCondition is the condition type that indicates remote user cluster
+	// resources are being pruned by RL2.
+	RemoteTerminatingCondition = "RemoteTerminating"
+)
+
+const (
+	// RemoteProjectFinalizer is the finalizer used by RL2 to ensure remote user
+	// cluster resources are cleaned up before project deletion completes.
+	RemoteProjectFinalizer = "remote.project.finalizers." + Group
+
+	// RemotePSAFinalizer is the finalizer used by RL2 for remote service account cleanup.
+	RemotePSAFinalizer = "remote.psa.finalizers." + Group
 )

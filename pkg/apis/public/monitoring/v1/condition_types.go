@@ -27,5 +27,6 @@ const (
 	StatusConditionReasonReady            = "Ready"
 	StatusConditionReasonIstioNotReady    = "IstioNotReady"
 	StatusConditionReasonProjectNotFound  = "ProjectNotFound"
+	StatusConditionReasonInvalidSpec      = "InvalidSpec"
 	MonitoringTargetScrapeJobLimitReached = "MonitoringTargetScrapeJobLimitReached"
 )

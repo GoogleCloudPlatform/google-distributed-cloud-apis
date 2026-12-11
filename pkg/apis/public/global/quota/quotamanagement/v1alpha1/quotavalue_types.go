@@ -22,6 +22,7 @@ import (
 // +kubebuilder:object:root=true
 // +kubebuilder:storageversion
 // +kubebuilder:subresource:status
+// +gdcloud:manifest:relevant=false,oc=quota
 
 // Specifies the value of a quota in a specific quota dimension combination.
 type QuotaValue struct {
@@ -31,6 +32,7 @@ type QuotaValue struct {
 	Spec   QuotaValueSpec   `json:"spec,omitempty"`
 	Status QuotaValueStatus `json:"status,omitempty"`
 }
+
 // +kubebuilder:validation:XValidation:rule="(has(self.dimensionMap) ? self.dimensionMap : []) == (has(oldSelf.dimensionMap) ? oldSelf.dimensionMap : [])", message="DimensionMap is immutable"
 type QuotaValueSpec struct {
 	// The identifier of the quota that this quota value applies to.

@@ -39,6 +39,7 @@ type GeminiGPUAllocationStatus struct {
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
 // +kubebuilder:resource:path=geminigpuallocations,singular=geminigpuallocation,scope=Namespaced,shortName=gga
+// +gdcloud:manifest:relevant=false,oc=gemini
 
 // GeminiGPUAllocation is the Schema for the geminigpuallocations API.
 type GeminiGPUAllocation struct {

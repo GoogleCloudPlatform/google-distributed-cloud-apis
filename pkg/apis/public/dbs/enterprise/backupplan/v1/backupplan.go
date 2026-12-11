@@ -66,7 +66,6 @@ type BackupPlanSpec struct {
 	// A flag to indicate whether logs replication is enabled to support point-in-time recovery.
 	// Default to False.
 	//
-	// nullon(samwise-fleet)
 	// +optional
 	// +kubebuilder:default:=false
 	PITREnabled bool `json:"PITREnabled,omitempty"`
@@ -93,7 +92,6 @@ type BackupPlanStatus struct {
 
 	// ReadWriteBackupRepositoryZone is the currently availability zone of
 	// the backup repository with ReadWrite import policy.
-	// nullon(samwise-fleet)
 	// +optional
 	ReadWriteBackupRepositoryZone string `json:"readWriteBackupRepositoryZone,omitempty"`
 }

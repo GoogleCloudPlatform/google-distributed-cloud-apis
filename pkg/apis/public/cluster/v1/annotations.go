@@ -34,6 +34,10 @@ const (
 	// An annotation to add the GDC cluster namespace on the ABM cluster
 	// to have a mapping from ABM cluster back to the parent GDC cluster
 	ClusterNamespaceAnnotation = "cluster.gdc.goog/gdc-cluster-namespace"
+
+	// An annotation that can be applied to the cluster objects to customize
+	// cluster autoscaler arguments.
+	ClusterAutoscalerArgsAnnotation = "cluster.gdc.goog/cluster-autoscaler-args"
 )
 
 // Returns `true` if the object has the `paused` annotation.

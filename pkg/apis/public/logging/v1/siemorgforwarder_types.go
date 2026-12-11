@@ -84,6 +84,10 @@ type ElasticOutput struct {
 	// The index for the Elastic instance. If not specified, the log type (audit or operational) will be used.
 	// +optional
 	Index *string `json:"index,omitempty"`
+
+	// The version of the Elasticsearch instance. Only versions greater than or equal to 7 are supported. The version can be specified as a major version (e.g., "7", "8") or a full semantic version (e.g., "7.17.3", "8.5.1"). If not specified, the central platform SIEM Elasticsearch version will be used.
+	// +optional
+	ElasticsearchVersion *string `json:"elasticsearchVersion,omitempty"`
 }
 
 // SIEMDestinations defines the possible SIEM destination configurations.
@@ -109,7 +113,6 @@ type SIEMOrgForwarderSpec struct {
 	// +optional
 	Destinations *SIEMDestinations `json:"destinations,omitempty"`
 
-	// TODO (b/427090537): This field is to support the backward compatibility
 	// To be removed in 1.17
 	// +optional
 	SplunkOutputs []SplunkOutput `json:"splunkOutputs,omitempty"`

@@ -63,6 +63,8 @@ type FileShare struct {
 type FileShareSpec struct {
 	// The amount of client-writable space in the share. Changes in capacity
 	// are considered best-effort. Units are bytes.
+	// +kubebuilder:validation:XValidation:rule="quantity(string(self)).compareTo(quantity('0')) > 0",message="capacity must be greater than 0"
+	// +kubebuilder:validation:XValidation:rule="quantity(string(self)).compareTo(quantity(string(oldSelf))) >= 0",message="shrinking FileShare capacity is not supported",messageExpression="'shrinking FileShare capacity from ' + string(oldSelf) + ' to ' + string(self) + ' is not supported'"
 	Capacity *resource.Quantity `json:"capacity"`
 
 	// The performance tier of the file share. Changes in tier are considered

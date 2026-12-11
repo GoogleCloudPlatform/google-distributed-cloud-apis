@@ -35,9 +35,9 @@ const (
 	ConditionReady = "Ready"
 )
 
-func ReadyStatus(conditions []metav1.Condition) string {
+func ReadyStatusFromGeneration(conditions []metav1.Condition, expectedGeneration int64) string {
 	for _, condition := range conditions {
-		if condition.Type == ConditionTypeReady {
+		if condition.Type == ConditionTypeReady && condition.ObservedGeneration == expectedGeneration {
 			if condition.Status == metav1.ConditionTrue {
 				return ConditionReady
 			}
@@ -47,9 +47,9 @@ func ReadyStatus(conditions []metav1.Condition) string {
 	return ConditionUnknown
 }
 
-func TierStatus(conditions []metav1.Condition) string {
+func TierStatusFromGeneration(conditions []metav1.Condition, expectedGeneration int64) string {
 	for _, condition := range conditions {
-		if condition.Type == ConditionTypeTier {
+		if condition.Type == ConditionTypeTier && condition.ObservedGeneration == expectedGeneration {
 			return condition.Reason
 		}
 	}

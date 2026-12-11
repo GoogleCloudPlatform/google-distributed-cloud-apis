@@ -25,6 +25,9 @@ import (
 // +kubebuilder:subresource:status
 // +kubebuilder:resource:shortName=orb
 // +gdcloud:manifest:relevant=false,oc=iam
+// +kubebuilder:printcolumn:name="Ready",type="string",JSONPath=".status.conditions[?(@.type=='Ready')].status"
+// +kubebuilder:printcolumn:name="Reason",type="string",JSONPath=".status.conditions[?(@.type=='Ready')].reason"
+// +kubebuilder:printcolumn:name="Age",type="date",JSONPath=".metadata.creationTimestamp"
 // Provides a system namespace resource that propagates the `ClusterRoleBinding`
 // configuration to all user clusters within the organization.
 // +genclient

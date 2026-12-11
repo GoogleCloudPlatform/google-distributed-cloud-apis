@@ -15,8 +15,12 @@
 package v1
 
 import (
+	"fmt"
+
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+
+	corev1alpha1 "github.com/googlecloudplatform/google-distributed-cloud-apis/pkg/apis/core/v1alpha1"
 )
 
 const (
@@ -30,6 +34,8 @@ const (
 	ReasonError = "Error"
 	// Indicates VMEA is updated to latest configuration.
 	ReasonUpdated = "Updated"
+	// Indicates VMEA is disabled.
+	ReasonDisabled = "Disabled"
 
 	// IngressReady Condition
 
@@ -59,6 +65,8 @@ const (
 	// Message for 'Ready' condition.
 	// Indicates whether the VMEA is waiting for VM to start.
 	MessageWaitingForVMStart = "waiting for VM to start"
+	// Indicates that the virtual machine is not found.
+	MessageVirtualMachineNotFound = "virtual machine not found"
 	// Indicates error encountered while enabling ingress.
 	MessageFailedEnablingIngress = "failed to enable ingress"
 	// Indicates error encountered while enabling egress.
@@ -76,8 +84,15 @@ const (
 	// Indicates error encountered while disabling egress.
 	MessageFailedDisablingEgress = "failed to disable egress"
 
-	// Event Reasons
+	// Delay Reasons
 
+	// Applies to operations that exceed their expected duration. These are reported on
+	// ConditionTypeReady with metav1.ConditionUnknown, because the operation has not
+	// definitively failed; it is still being retried and may yet succeed.
+	ReasonVMEACreationUnusuallyDelayed = "CreationUnusuallyDelayed"
+	ReasonVMEADeletionUnusuallyDelayed = "DeletionUnusuallyDelayed"
+
+	// Event Reasons
 	EventReasonVirtualMachineNotFound = "VirtualMachineNotFound"
 	EventReasonEnablingIngressFailed  = "EnablingIngressFailed"
 	EventReasonEnablingEgressFailed   = "EnablingEgressFailed"
@@ -86,6 +101,21 @@ const (
 	EventReasonUpdatedIngressIP       = "UpdatedIngressIP"
 	EventReasonDisabledExternalAccess = "DisabledExternalAccess"
 )
+
+// VirtualMachineExternalAccessTransitionKey represents a transition key for VirtualMachineExternalAccess,
+// which is typically formatted as conditionType/conditionReason or state.
+type VirtualMachineExternalAccessTransitionKey string
+
+// VirtualMachineExternalAccessTransitionTime represents a transition time with a key.
+type VirtualMachineExternalAccessTransitionTime struct {
+	// Transition is the transition key.
+	// +kubebuilder:validation:Required
+	Transition VirtualMachineExternalAccessTransitionKey `json:"transition"`
+
+	// Time is the last transition time.
+	// +kubebuilder:validation:Required
+	Time metav1.MicroTime `json:"time"`
+}
 
 // Represents the request of accessing the external
 // VRF for a VirtualMachine.
@@ -144,9 +174,19 @@ type VirtualMachineExternalAccessStatus struct {
 	// Details of observed state.
 	Conditions []metav1.Condition `json:"conditions,omitempty"`
 
+	// Last transition time of each transition.
+	// +optional
+	// +listType=map
+	// +listMapKey=transition
+	TransitionTime []VirtualMachineExternalAccessTransitionTime `json:"transitionTime,omitempty"`
+
 	// A list of any errors that occurred during the reconciliation of this resource.
 	// +optional
+	// Deprecated: Errors is deprecated. Please use ErrorStatus instead.
 	Errors []VMMError `json:"errors,omitempty"`
+	// ErrorStatus contains any errors that occurred during the reconciliation of this resource.
+	// +optional
+	ErrorStatus *corev1alpha1.ErrorStatus `json:"errorStatus,omitempty"`
 }
 
 // Contains a list of VirtualMachineExternalAccess.
@@ -164,4 +204,33 @@ func init() {
 		&VirtualMachineExternalAccess{},
 		&VirtualMachineExternalAccessList{},
 	)
+}
+
+// VirtualMachineExternalAccessConditionTransitionKey returns a transition key formatted as conditionType/conditionReason.
+func VirtualMachineExternalAccessConditionTransitionKey(conditionType, conditionReason string) VirtualMachineExternalAccessTransitionKey {
+	return VirtualMachineExternalAccessTransitionKey(fmt.Sprintf("%s/%s", conditionType, conditionReason))
+}
+
+// GetTransitionTime returns the transition time for the specified key if present.
+func (s *VirtualMachineExternalAccessStatus) GetTransitionTime(key VirtualMachineExternalAccessTransitionKey) (metav1.MicroTime, bool) {
+	for _, t := range s.TransitionTime {
+		if t.Transition == key {
+			return t.Time, true
+		}
+	}
+	return metav1.MicroTime{}, false
+}
+
+// SetTransitionTime sets or updates the transition time for the specified key.
+func (s *VirtualMachineExternalAccessStatus) SetTransitionTime(key VirtualMachineExternalAccessTransitionKey, t metav1.MicroTime) {
+	for i, tt := range s.TransitionTime {
+		if tt.Transition == key {
+			s.TransitionTime[i].Time = t
+			return
+		}
+	}
+	s.TransitionTime = append(s.TransitionTime, VirtualMachineExternalAccessTransitionTime{
+		Transition: key,
+		Time:       t,
+	})
 }

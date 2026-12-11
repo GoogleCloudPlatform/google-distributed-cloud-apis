@@ -41,6 +41,7 @@ type InstanceStatus struct {
 // +kubebuilder:printcolumn:JSONPath=".metadata.labels['dbs\\.internal\\.dbadmin\\.goog/ha-role']",name="Role",type="string"
 // +kubebuilder:printcolumn:JSONPath=`.status.phase`,name="Phase",type="string"
 // +kubebuilder:printcolumn:JSONPath=`.status.description`,name="Message",type="string"
+// +gdcloud:manifest:relevant=false,oc=dbs
 
 // Instance is the Schema for the instances API
 type Instance struct {

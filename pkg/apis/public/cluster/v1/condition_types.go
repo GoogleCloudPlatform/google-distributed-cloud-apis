@@ -58,4 +58,9 @@ const (
 	// Provides the condition type that indicates whether the virtual machines of the
 	// node pool are in a ready state or not.
 	VirtualMachineReadyCondition = "VirtualMachineReady"
+	// Provides the condition type that indicates whether the node egress gateway is ready.
+	NodeEgressReadyCondition = "NodeEgressReady"
+	// Provides the condition type that indicates whether the kubeadm-managed
+	// certificates of the control plane nodes are valid and not about to expire.
+	CertificatesValidCondition = "CertificatesValid"
 )

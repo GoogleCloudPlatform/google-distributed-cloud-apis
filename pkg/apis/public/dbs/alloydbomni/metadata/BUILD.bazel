@@ -1,8 +1,0 @@
-load("@io_bazel_rules_go//go:def.bzl", "go_library")
-
-go_library(
-    name = "metadata",
-    srcs = ["consts.go"],
-    importpath = "github.com/googlecloudplatform/google-distributed-cloud-apis/pkg/apis/public/dbs/alloydbomni/metadata",
-    visibility = ["//visibility:public"],
-)
